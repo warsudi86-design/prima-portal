@@ -186,6 +186,15 @@
     body.sidebar-hidden #showSidebarBtn { display: grid; }
   }
 
+  /* ---------- Auto-hide sidebar saat modul dibuka; muncul lagi saat kursor ke tepi kiri ---------- */
+  #edgeZone { display: none; }
+  #showSidebarBtn { z-index: 50 !important; }
+  @media (min-width: 1024px) {
+    body.sidebar-hidden #edgeZone { display: block; position: fixed; left: 0; top: 0; width: 14px; height: 100vh; z-index: 45; }
+    body.sidebar-hidden.sidebar-peek #mainSidebar { transform: none; box-shadow: 14px 0 40px -14px rgba(0,0,0,.6); }
+    body.sidebar-peek #edgeZone { pointer-events: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
     .rise { opacity: 1; }
@@ -249,6 +258,9 @@
 <button type="button" id="showSidebarBtn" class="hidden fixed left-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-panel border border-line shadow-lg grid place-items-center text-muted hover:text-brand transition-colors" title="Tampilkan sidebar">
   <span class="ms text-[20px]">chevron_right</span>
 </button>
+
+<!-- zona tepi kiri: arahkan kursor ke sini untuk memunculkan sidebar yang sedang tersembunyi -->
+<div id="edgeZone" aria-hidden="true"></div>
 
 <!-- ══════════ SIDEBAR (mobile drawer) ══════════ -->
 <div id="nav-overlay" class="fixed inset-0 bg-ink/70 backdrop-blur-sm z-40 hidden lg:hidden"></div>
@@ -931,6 +943,12 @@ function openModule(id){
   $('#moduleView').classList.add('flex');
   window.scrollTo(0,0);
 
+  /* desktop: sembunyikan sidebar otomatis agar modul lebih lebar (tidak mengubah preferensi tersimpan) */
+  if (window.matchMedia('(min-width:1024px)').matches) {
+    document.body.classList.add('sidebar-hidden');
+    document.body.classList.remove('sidebar-peek');
+  }
+
   /* tandai sudah dilihat → hilangkan titik notif */
   lastSeen[id] = Date.now();
   save(K_LASTSEEN, lastSeen);
@@ -939,6 +957,8 @@ function openModule(id){
   if (dot) dot.classList.add('hidden');
 }
 function showDashboard(){
+  document.body.classList.remove('sidebar-peek');
+  if (localStorage.getItem('portal_sidebar_hidden') !== 'true') document.body.classList.remove('sidebar-hidden');
   $('#moduleView').classList.add('hidden');
   $('#moduleView').classList.remove('flex');
   $('#dashboardView').classList.remove('hidden');
@@ -999,6 +1019,14 @@ function applyNotifDots(){
     if (dot) dot.classList.toggle('hidden', !pendingUpdates[id]);
   });
 }
+
+/* auto-hide sidebar: kursor ke tepi kiri → sidebar muncul; kursor keluar dari sidebar → sembunyi lagi */
+(function(){
+  const z = document.getElementById('edgeZone'), sb = document.getElementById('mainSidebar'); let t;
+  z.addEventListener('mouseenter', () => { t = setTimeout(() => document.body.classList.add('sidebar-peek'), 120); });
+  z.addEventListener('mouseleave', () => clearTimeout(t));
+  sb.addEventListener('mouseleave', () => document.body.classList.remove('sidebar-peek'));
+})();
 
 /* init */
 $('#year').textContent = new Date().getFullYear();
