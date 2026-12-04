@@ -92,6 +92,8 @@ td .sub{display:block;color:var(--mut);font-size:11.5px;font-weight:400}
 .sec{font-weight:700;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 8px}
 canvas{max-width:100%}
 .nav,#tSync{display:none!important}#view{padding-bottom:30px}
+.pgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:8px 0 4px;font-size:13px;color:var(--mut,#667)}.pgr .pb{display:flex;gap:4px;flex-wrap:wrap}
+.pgr button{min-width:34px;border:1.5px solid var(--bd);background:#fff;border-radius:9px;padding:5px 9px;font-weight:600;font-size:13px;cursor:pointer}.pgr button.on{background:var(--p2);color:#fff;border-color:var(--p2)}.pgr button:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -215,7 +217,24 @@ const FIELDS = [['date', 'Tanggal', true, ['transaction date', 'tanggal', 'date'
   ['type', 'Jenis outbound', false, ['flow type', 'transaction type', 'type', 'jenis', 'document type', 'order type', 'outbound type', 'business type', 'jenis transaksi', 'tipe']],
   ['by', 'Dibuat oleh (SA)', false, ['create by', 'created by', 'operator', 'sa', 'service advisor', 'dibuat oleh', 'user', 'creator', 'created user', 'nama sa', 'sales']],
   ['wo', 'No. WO', false, ['work order no', 'wo no', 'no wo', 'wo', 'work order', 'work order number', 'no work order']]];
-let U = { file: '', rows: [], head: [], map: {}, types: {}, hdrRow: 0, checked: {}, cab: '', res: null };
+const PS = 10;
+function pgs(k, list) { const n = Math.max(1, Math.ceil(list.length / PS)), p = Math.min(Math.max(1, U.pg[k] || 1), n); U.pg[k] = p; return list.slice((p - 1) * PS, p * PS); }
+function pgr(k, total) {
+  if (!total) return '';
+  const n = Math.ceil(total / PS), p = Math.min(Math.max(1, U.pg[k] || 1), n), a = (p - 1) * PS + 1, b = Math.min(total, p * PS);
+  if (n < 2) return '<div class="pgr"><span>' + total + ' baris</span></div>';
+  const q = "'" + k + "'", nums = []; let last = 0;
+  for (let i = 1; i <= n; i++) if (i === 1 || i === n || Math.abs(i - p) <= 1) { if (i - last > 1) nums.push('<span style="padding:0 4px">…</span>'); nums.push('<button class="' + (i === p ? 'on' : '') + '" onclick="upPg(' + q + ',' + i + ')">' + i + '</button>'); last = i; }
+  return '<div class="pgr"><span>Menampilkan <b>' + a + '–' + b + '</b> dari <b>' + total + '</b> baris</span><div class="pb"><button onclick="upPg(' + q + ',' + (p - 1) + ')"' + (p <= 1 ? ' disabled' : '') + '>‹</button>' + nums.join('') + '<button onclick="upPg(' + q + ',' + (p + 1) + ')"' + (p >= n ? ' disabled' : '') + '>›</button></div></div>';
+}
+function upPg(k, n) { U.pg[k] = n; upRender(); }
+function upEx(k) {
+  const B = upBuild(), G = upGroups(B); let h, rows, nm;
+  if (k === 'grp') { nm = 'Ringkasan_Dealer'; h = ['Dealer tujuan', 'Baris', 'Keterangan']; rows = G.map(x => [cabLabel(x.cab), x.rows.length, x.ok ? (x.fromDoc ? 'dari No. transaksi' : 'cabang cadangan') : 'DILEWATI: bukan cabang yang Anda kelola']); }
+  else { nm = 'Pratinjau_Outbound'; h = ['Tanggal', 'No. dokumen', 'Part No.', 'Nama', 'Qty', 'Jenis', 'Dealer']; rows = B.out.map(x => [x[0], x[1], x[2], x[3], x[4], x[5], x[8]]); }
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([h].concat(rows)), nm); XLSX.writeFile(wb, nm + '.xlsx');
+}
+let U = { pg: {}, file: '', rows: [], head: [], map: {}, types: {}, hdrRow: 0, checked: {}, cab: '', res: null };
 const hn = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function vUpload() {
   const cabs = rekonCabs(); if (!U.cab) U.cab = S.cab;
@@ -225,7 +244,7 @@ function vUpload() {
   if (U.rows.length) upRender();
 }
 function upRead(f) {
-  if (!f) return; U.file = f.name; $('upBody').innerHTML = '<div class="card"><div class="spin" style="margin:20px auto"></div></div>';
+  if (!f) return; U.pg = {}; U.file = f.name; $('upBody').innerHTML = '<div class="card"><div class="spin" style="margin:20px auto"></div></div>';
   const fr = new FileReader();
   fr.onload = e => {
     try {
@@ -285,9 +304,9 @@ function upRender() {
     h += '<div class="card"><h3>2 · Jenis outbound yang wajib di-scan</h3>' + (tyKeys.length ? '<p class="note" style="margin:0 0 8px">Centang jenis yang <b>wajib di-scan</b>. Jenis tidak dicentang tetap disimpan tetapi tidak dibandingkan.</p>' +
       tyKeys.sort((a, c) => U.types[c] - U.types[a]).map(t => '<label style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd)"><input type="checkbox" ' + (U.checked[t] ? 'checked' : '') + ' onchange="U.checked[this.dataset.t]=this.checked;upRender()" data-t="' + esc(t) + '"> <b>' + esc(t) + '</b><span class="tag t-gry" style="margin-left:auto">' + fmt(U.types[t]) + ' baris</span></label>').join('') : '<p class="note" style="margin:0">Jenis tidak terbaca: semua baris dihitung.</p>') + '</div>' +
       '<div class="card"><h3>3 · Pratinjau & upload</h3><div class="kpis" style="grid-template-columns:repeat(2,1fr)"><div class="kpi"><div class="k">Baris valid</div><div class="v">' + fmt(B.out.length) + '</div><div class="s">dari ' + fmt(U.rows.length) + (B.skipped ? ' · ' + B.skipped + ' dilewati' : '') + '</div></div><div class="kpi"><div class="k">Dihitung dalam rekon</div><div class="v">' + fmt(countedN) + '</div><div class="s">tanggal ' + esc(dates[0] || '–') + (dates.length && dates[0] !== dates[dates.length - 1] ? ' s.d. ' + esc(dates[dates.length - 1]) : '') + '</div></div></div>' +
-      '<div class="tw"><table><thead><tr><th class="l">Dealer tujuan</th><th>Baris</th><th class="l">Keterangan</th></tr></thead><tbody>' + G.map(x => '<tr><td class="l"><b>' + esc(cabLabel(x.cab)) + '</b></td><td>' + fmt(x.rows.length) + '</td><td class="l">' + (x.ok ? (x.fromDoc ? 'dari No. transaksi' : 'cabang cadangan (dealer tidak terbaca)') : '<b style="color:var(--bad)">DILEWATI: bukan cabang yang Anda kelola</b>') + '</td></tr>').join('') + '</tbody></table></div>' +
+      '<div style="display:flex;margin:10px 0 4px"><b style="flex:1">Ringkasan per dealer</b><button class="btn sm ghost" onclick="upEx(\'grp\')">⬇ Excel</button></div><div class="tw"><table><thead><tr><th class="l">Dealer tujuan</th><th>Baris</th><th class="l">Keterangan</th></tr></thead><tbody>' + pgs('grp', G).map(x => '<tr><td class="l"><b>' + esc(cabLabel(x.cab)) + '</b></td><td>' + fmt(x.rows.length) + '</td><td class="l">' + (x.ok ? (x.fromDoc ? 'dari No. transaksi' : 'cabang cadangan (dealer tidak terbaca)') : '<b style="color:var(--bad)">DILEWATI: bukan cabang yang Anda kelola</b>') + '</td></tr>').join('') + '</tbody></table></div>' + pgr('grp', G.length) +
       (B.bad.length ? '<div class="info warn">Contoh baris yang dilewati: ' + B.bad.map(esc).join('; ') + '</div>' : '') +
-      '<div class="tw"><table><thead><tr><th class="l">Tanggal</th><th class="l">No. dokumen</th><th class="l">Part No.</th><th class="l">Nama</th><th>Qty</th><th class="l">Jenis</th><th class="l">Dealer</th></tr></thead><tbody>' + B.out.slice(0, 5).map(x => '<tr><td class="l">' + esc(x[0]) + '</td><td class="l">' + esc(x[1]) + '</td><td class="l">' + esc(x[2]) + '</td><td class="l">' + esc(x[3]) + '</td><td>' + fmt(x[4]) + '</td><td class="l">' + esc(x[5]) + '</td><td class="l">' + esc(x[8]) + '</td></tr>').join('') + '</tbody></table></div>' +
+      '<div style="display:flex;margin:12px 0 4px"><b style="flex:1">Pratinjau baris outbound</b><button class="btn sm ghost" onclick="upEx(\'rows\')">⬇ Excel</button></div><div class="tw"><table><thead><tr><th class="l">Tanggal</th><th class="l">No. dokumen</th><th class="l">Part No.</th><th class="l">Nama</th><th>Qty</th><th class="l">Jenis</th><th class="l">Dealer</th></tr></thead><tbody>' + pgs('rows', B.out).map(x => '<tr><td class="l">' + esc(x[0]) + '</td><td class="l">' + esc(x[1]) + '</td><td class="l">' + esc(x[2]) + '</td><td class="l">' + esc(x[3]) + '</td><td>' + fmt(x[4]) + '</td><td class="l">' + esc(x[5]) + '</td><td class="l">' + esc(x[8]) + '</td></tr>').join('') + '</tbody></table></div>' + pgr('rows', B.out.length) +
       '<div id="upRes">' + (U.res || '') + '</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" id="upChk" onclick="upSend(true)" ' + (G.some(x => x.ok) ? '' : 'disabled') + '>Cek dulu</button><button class="btn primary" style="flex:2" id="upGo" onclick="upSend(false)" ' + (G.some(x => x.ok) ? '' : 'disabled') + '>⬆ Upload ' + G.filter(x => x.ok).length + ' dealer</button></div></div>';
   }
   b.innerHTML = h;
