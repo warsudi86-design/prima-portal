@@ -100,6 +100,25 @@ header.top .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.
 .dlg .clue.w{border-left-color:var(--warn)}.dlg .clue.c{border-left-color:var(--crit)}
 .dlg .tw{max-height:210px}.dlg tfoot td{font-weight:800;border-top:2px solid var(--bd)}
 .dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.dlg select,.dlg input{padding:8px 10px;border:1.5px solid var(--bd);border-radius:9px;background:var(--card);font-size:13px}
+
+/* toolbar modern */
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow)}
+.tb-l{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-width:0}.tb-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tsel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);font-weight:700}
+.tsel select{padding:8px 30px 8px 14px;border:1.5px solid var(--bd);border-radius:999px;background:var(--card);font-weight:600;font-size:14px;max-width:260px}
+.segc{display:inline-flex;gap:2px;background:var(--neuBg);border-radius:999px;padding:3px;max-width:100%;overflow-x:auto}
+.segc button{border:0;background:transparent;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--neuT)}
+.segc button:hover{background:rgba(127,127,127,.15)}.segc button.on{background:var(--p2);color:#fff;box-shadow:0 1px 4px rgba(31,78,158,.35)}
+.dr{display:flex;align-items:center;gap:4px;background:var(--neuBg);border-radius:999px;padding:3px 12px}.dr input{border:0;background:transparent;padding:5px 2px;font-size:13px;font-weight:600;width:128px}.dr i{color:var(--mut);font-style:normal}
+.upd{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.remrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;margin-top:10px}
+.rc{--tc:var(--bd);display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--tc);border-radius:14px;padding:9px 12px;color:var(--ink);font:inherit;min-width:0}
+button.rc{cursor:pointer}button.rc:hover{box-shadow:var(--shadow)}
+.rc.good{--tc:var(--good)}.rc.warn{--tc:var(--warn)}.rc.crit{--tc:var(--crit)}
+.rc .e{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:var(--neuBg)}
+.rc.good .e{background:var(--goodBg)}.rc.warn .e{background:var(--warnBg)}.rc.crit .e{background:var(--critBg)}
+.rc .rt2{display:flex;flex-direction:column;min-width:0}.rc b{font-size:13px;line-height:1.25}.rc .t{font-size:12px;color:var(--mut);line-height:1.3}
+@media(max-width:700px){.tb-r{margin-left:0;width:100%;justify-content:space-between}.tsel{width:100%}.tsel select{flex:1;max-width:none}.dr{width:100%;justify-content:center}.dr input{width:122px}}
 /* chips */
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .c-good{background:var(--goodBg);color:var(--goodT)}.c-warn{background:var(--warnBg);color:var(--warnT)}.c-ser{background:var(--serBg);color:var(--serT)}.c-crit{background:var(--critBg);color:var(--critT)}.c-neu{background:var(--neuBg);color:var(--neuT)}
@@ -129,6 +148,21 @@ tr:last-child td{border-bottom:0}
 .spin{width:30px;height:30px;border:3px solid var(--bd);border-top-color:var(--p2);border-radius:50%;animation:rot .8s linear infinite;margin:20px auto}@keyframes rot{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;display:none;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}.empty .big{font-size:34px}
+
+.split{display:block}
+@media(min-width:1320px){.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}.split>.card,.split>.trendcol{margin-top:14px}.split .grid2{grid-template-columns:1fr;gap:0}.trendcol{position:sticky;top:8px}}
+.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}.fbar .sp{flex:1}
+.fbar .kbh{font-size:12px;color:var(--mut)}.kbh kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--bd);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--neuBg)}
+.bbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;padding:9px 11px;border:1.5px solid var(--bd);border-radius:12px;background:var(--neuBg);position:sticky;top:6px;z-index:5}
+.bbar.on{border-color:var(--p2)}.bbar select,.bbar input[type=text]{padding:7px 9px;border:1.5px solid var(--bd);border-radius:9px;background:var(--card);font-size:13px}.bbar label.ck{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:13px;cursor:pointer}
+.find .fck,.bbar .fck{width:18px;height:18px;margin:0;padding:0;accent-color:var(--p2);cursor:pointer}
+.find.kf{outline:2.5px solid var(--p2);outline-offset:2px}.find.sel{background:var(--neuBg)}
+.printhd{display:none}
+@media print{
+  body.pf{--bg:#fff;--card:#fff;--ink:#111;--mut:#555;--bd:#ccc;--neuBg:#f2f2f2;background:#fff;color:#111}
+  body.pf header.top,body.pf #toast,body.pf #app>:not(.split),body.pf .trendcol,body.pf .fbar,body.pf .bbar,body.pf .fck,body.pf .find select,body.pf .find input,body.pf .find .btn,body.pf #finds>div[style*="center"]{display:none!important}
+  body.pf .split{display:block}body.pf .printhd{display:block;font-size:12px;color:#444;margin-bottom:6px}body.pf .find{break-inside:avoid}body.pf .card{box-shadow:none;border:0;padding:0}
+}
 </style>
 </head>
 <body>
@@ -154,12 +188,17 @@ function toast(t, ms = 2600) { const m = $('toast'); m.textContent = t; m.style.
 
 /* ===================== status ===================== */
 /* Setiap status = warna + ikon + label (tidak pernah warna saja) */
+const NW = x => x.st === 'WAIT' || x.st === 'NGEN';
+const nmChip = x => x.nm ? ' <span class="chip c-warn" title="Part tidak ada di master dealer">belum di master</span>' : '';
+const ageChip = x => { if (NOISS[x.st] || x.age < 3) return ''; if (x.res && x.res.code === 'SIGN_IN') return ' <span class="chip c-crit">⏰ belum Sign In ' + x.age + ' hari</span>'; return x.res ? '' : ' <span class="chip c-warn">⏰ ' + x.age + ' hari belum ditinjau</span>'; };
+const NOISS = { OK: 1, WAIT: 1, NGEN: 1 };
 const ST = {
   OK: { l: 'Sesuai', i: '✔', c: 'good', w: 0 },
   NODMS: { l: 'Tidak ada di DMS', i: '✖', c: 'crit', w: 3, h: 'Barang di-scan keluar, tetapi tidak ada outbound DMS-nya.', a: 'Cek ke SA: apakah outbound DMS belum / lupa dibuat? Bila SA memang tidak membuat dokumen, ini <b>barang keluar tanpa dokumen</b> (potensi stok fisik kurang dari sistem).' },
   NOSCAN: { l: 'Tidak di-scan', i: '⚠', c: 'warn', w: 2, h: 'Ada outbound di DMS, tetapi Part Staff tidak men-scan barangnya.', a: 'Tanyakan ke Part Staff: kalau barang <b>memang keluar</b> berarti lupa scan. Kalau barang <b>masih ada di rak</b>, berarti DMS tercatat keluar padahal fisik tidak keluar (potensi stok fisik lebih dari sistem).' },
   LESS: { l: 'Scan kurang', i: '▼', c: 'ser', w: 2, h: 'Qty yang di-scan lebih kecil dari outbound DMS.', a: 'Cek fisik: sebagian barang belum di-scan, atau SA mengisi qty DMS terlalu besar.' },
   MORE: { l: 'Scan lebih', i: '▲', c: 'ser', w: 2, h: 'Qty yang di-scan lebih besar dari outbound DMS.', a: 'Cek: ada scan ganda, salah ketik qty, atau outbound DMS kurang dari barang yang benar-benar keluar.' },
+  NGEN: { l: 'Di luar DMS', i: '🏷', c: 'neu', w: 0, h: 'Part Non Genuine terdaftar: tidak ada di DMS, dicatat terpisah dan tidak dihitung dalam akurasi.', a: '' },
   WAIT: { l: 'Menunggu DMS', i: '⏳', c: 'neu', w: 0, h: 'Outbound DMS tanggal ini belum diupload.', a: '' }
 };
 const COL = { good: 'var(--good)', warn: 'var(--warn)', ser: 'var(--ser)', crit: 'var(--crit)', neu: 'var(--neu)' };
@@ -168,7 +207,7 @@ const band = a => a == null ? 'neu' : a >= TARGET ? 'good' : a >= .9 ? 'warn' : 
 const BI = { good: '✔', warn: '⚠', crit: '✖', neu: '⏳' }, BL = { good: 'Akurat', warn: 'Perlu perhatian', crit: 'Tidak akurat', neu: 'Belum dinilai' };
 
 /* ===================== state & API ===================== */
-let S = { token: '', me: null, boot0: null }, D = { cab: '', from: '', to: '', today: '', data: null, wide: null, f: 'ISSUE', q: '', date: '', all: false, loading: false, req: 0 }, CH = { a: null, b: null };
+let S = { token: '', me: null, boot0: null }, D = { cab: '', from: '', to: '', today: '', data: null, wide: null, f: 'ISSUE', q: '', date: '', all: false, loading: false, req: 0, ff: '', sel: {}, fi: -1, vis: [], bc: '', bn: '' }, CH = { a: null, b: null };
 async function api(fn, a, o) {
   o = o || {}; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), o.timeout || 30000);
   try {
@@ -215,7 +254,7 @@ const canEdit = () => S.me.role !== 'Part Staff';
 
 async function enter() {
   $('login').hidden = true; $('main').hidden = false; $('hUser').textContent = S.me.name + ' · ' + S.me.role;
-  D.today = (S.boot0 && S.boot0.today) || new Date().toISOString().slice(0, 10); D.to = D.today; D.from = addD(D.today, -6); D.preset = 7; D.f = 'ISSUE'; D.date = ''; D.q = ''; D.all = false;
+  D.today = (S.boot0 && S.boot0.today) || new Date().toISOString().slice(0, 10); D.to = D.today; D.from = addD(D.today, -6); D.preset = 7; D.f = 'ISSUE'; D.date = ''; D.q = ''; D.all = false; D.ff = ''; D.sel = {}; D.fi = -1;
   load();
 }
 
@@ -227,7 +266,7 @@ async function load(force) {
     const [r, w] = await Promise.all([api('rekon', { cab: D.cab, from: D.from, to: D.to }, { timeout: 60000 }), fromW === D.from ? null : api('rekon', { cab: D.cab, from: fromW, to: D.to }, { timeout: 60000 })]);
     if (id !== D.req) return;
     if (!r.ok) { $('app').innerHTML = shellHtml() + '<div class="verdict v-crit"><div class="vi">✖</div><div><h2>Data tidak bisa dimuat</h2><p>' + esc(r.msg) + '</p></div></div>'; return; }
-    D.data = r; D.wide = w && w.ok ? w : r; D.loading = false; if (D.date && (D.date < D.from || D.date > D.to)) D.date = ''; render();
+    D.data = r; D.wide = w && w.ok ? w : r; D.loading = false; D.sel = {}; D.fi = -1; if (D.date && (D.date < D.from || D.date > D.to)) D.date = ''; render();
   } catch (e) { if (id === D.req) $('app').innerHTML = shellHtml() + '<div class="verdict v-crit"><div class="vi">✖</div><div><h2>Tidak ada koneksi</h2><p>' + esc(e.message) + '. Data terakhir tidak ditampilkan agar tidak menyesatkan.</p><div class="vb"><button class="btn" onclick="load(true)">Coba lagi</button></div></div></div>'; }
 }
 const skeleton = () => shellHtml() + '<div class="skel"></div><div class="skel" style="height:220px"></div><div class="skel"></div>';
@@ -235,36 +274,37 @@ function shell() { const el = $('ctlbar'); if (el) el.outerHTML = ctlHtml(); }
 function shellHtml() { return ctlHtml(); }
 function remHtml() {
   const d = D.data, td = D.today, mgr = canEdit(), it = [];
-  const hm = new Date().toTimeString().slice(0, 5);
   if (d) {
     const ups = d.cabs.map(c => c.up ? c.up.at.slice(0, 10) : ''), nOk = ups.filter(u => u === td).length, n = d.cabs.length;
     const upDay = Object.keys(d.up).map(c => d.up[c].at).sort().pop() || '';
-    if (!n) it.push(['', '📤', 'Upload DMS dilakukan setiap akhir shift oleh SM', 'Scan yang DMS-nya belum masuk tampil ⏳ dan belum dihitung sebagai temuan.']);
-    else if (nOk === n) it.push(['good', '✅', 'Upload DMS hari ini sudah masuk', 'Terakhir ' + esc(upDay.slice(11, 16)) + ' WIB' + (n > 1 ? ' · ' + n + ' dealer' : '') + '. Upload ulang bila ada outbound tambahan.']);
-    else it.push(['warn', '📤', (n - nOk) + (n > 1 ? ' dealer' : '') + ' belum upload DMS hari ini', 'Upload di akhir shift agar scan hari ini bisa dinilai.']);
+    if (!n) it.push(['', '📤', 'Upload DMS tiap akhir shift', 'Scan tanpa DMS tampil ⏳, belum jadi temuan']);
+    else if (nOk === n) it.push(['good', '✅', 'Upload DMS hari ini masuk', 'Terakhir ' + esc(upDay.slice(11, 16)) + ' WIB' + (n > 1 ? ' · ' + n + ' dealer' : '')]);
+    else it.push(['warn', '📤', (n - nOk) + (n > 1 ? ' dealer' : '') + ' belum upload DMS hari ini', 'Upload di akhir shift agar scan bisa dinilai']);
     const un = d.total.unres;
-    if (mgr) it.push([un ? 'crit' : 'good', un ? '📝' : '✅', un ? un + ' temuan belum diberi keterangan' : 'Semua temuan sudah diberi keterangan', un ? 'Klik untuk menampilkan, lalu pilih penyebabnya.' : 'Pertahankan: tinjau temuan baru setiap hari.', un ? "D.f='UNRES';D.date='';render();go('detail')" : '']);
-    else it.push(['', '👀', 'Mode lihat saja', 'Keterangan temuan diisi oleh SM / Admin.']);
+    if (mgr) it.push([un ? 'crit' : 'good', un ? '📝' : '✅', un ? un + ' temuan belum diberi keterangan' : 'Semua temuan sudah ada keterangan', un ? 'Klik untuk melihat dan mengisi penyebabnya' : 'Tinjau temuan baru setiap hari', un ? "D.f='UNRES';D.date='';render();go('detail')" : '']);
+    else it.push(['', '👀', 'Mode lihat saja', 'Keterangan diisi oleh SM / Admin']);
+    const old = d.rows.filter(x => !NOISS[x.st] && x.res && x.res.code === 'SIGN_IN' && x.age >= 3).length;
+    if (old) it.push(['crit', '⏰', old + ' temuan “Belum di-Sign In” > 3 hari', 'Selesaikan Sign In di DMS. Klik untuk melihat', "D.f='ISSUE';D.date='';render();go('finds')"]);
   } else it.push(['', '⏳', 'Memuat data…', '']);
-  it.push(['', '🎯', 'Target akurasi ≥ ' + fmt(TARGET * 100) + '%', 'Scan setiap barang sebelum keluar dari gudang. Transfer (PTO) juga wajib di-scan.']);
-  it.push(['', '🕒', 'Diperbarui ' + hm + ' WIB', 'Tombol Muat ulang di kanan atas mengambil data terbaru.']);
-  return '<div class="rem"><div class="rt">Pengingat</div>' + it.map(x => { const c = '<span class="e" aria-hidden="true">' + x[1] + '</span><span><b>' + x[2] + '</b>' + (x[3] ? '<br><span class="t">' + x[3] + '</span>' : '') + '</span>'; return x[4] ? '<button class="ri ' + x[0] + '" onclick="' + x[4] + '">' + c + '</button>' : '<div class="ri ' + x[0] + '">' + c + '</div>'; }).join('') + '</div>';
+  it.push(['', '🎯', 'Target akurasi ≥ ' + fmt(TARGET * 100) + '%', 'Scan sebelum barang keluar · transfer (PTO) juga wajib']);
+  return '<div class="remrow">' + it.map(x => { const c = '<span class="e" aria-hidden="true">' + x[1] + '</span><span class="rt2"><b>' + x[2] + '</b>' + (x[3] ? '<span class="t">' + x[3] + '</span>' : '') + '</span>'; return x[4] ? '<button class="rc ' + x[0] + '" onclick="' + x[4] + '">' + c + '</button>' : '<div class="rc ' + x[0] + '">' + c + '</div>'; }).join('') + '</div>';
 }
 function ctlHtml() {
-  const cabs = myCabs(), admin = S.me.cabs.includes('*'), P = D.preset;
-  return '<div class="card" id="ctlbar" style="margin-top:0"><div class="ctlcard"><div class="ctl" style="margin-top:0"><div><label>Dealer</label><select onchange="D.cab=this.value;D.date=\'\';load(true)" ' + (cabs.length < 2 && !admin ? 'disabled' : '') + '>' + (admin ? '<option value="ALL" ' + (D.cab === 'ALL' ? 'selected' : '') + '>Semua dealer</option>' : '') + cabs.map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('') + '</select></div>' +
-    '<div><label>Periode</label><div class="seg">' + [[1, 'Hari ini'], [2, 'Kemarin'], [7, '7 hari'], [30, '30 hari'], ['M0', 'Bulan ini'], ['M1', 'Bulan lalu']].map(x => '<button class="' + (P === x[0] ? 'on' : '') + '" onclick="preset(' + (typeof x[0] === 'string' ? "'" + x[0] + "'" : x[0]) + ')">' + x[1] + '</button>').join('') + '</div></div>' +
-    '<div><label>Dari</label><input type="date" value="' + D.from + '" max="' + D.today + '" onchange="D.from=this.value;if(D.to<D.from)D.to=D.from;D.preset=0;D.date=\'\';load(true)"></div><div><label>Sampai</label><input type="date" value="' + D.to + '" max="' + D.today + '" onchange="D.to=this.value;if(D.from>D.to)D.from=D.to;D.preset=0;D.date=\'\';load(true)"></div></div>' + remHtml() + '</div></div>';
+  const cabs = myCabs(), admin = S.me.cabs.includes('*'), P = D.preset, hm = new Date().toTimeString().slice(0, 5);
+  return '<div id="ctlbar"><div class="tb"><div class="tb-l"><label class="tsel"><span>Dealer</span><select onchange="D.cab=this.value;D.date=\'\';load(true)" ' + (cabs.length < 2 && !admin ? 'disabled' : '') + '>' + (admin ? '<option value="ALL" ' + (D.cab === 'ALL' ? 'selected' : '') + '>Semua dealer</option>' : '') + cabs.map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('') + '</select></label>' +
+    '<div class="segc" role="group" aria-label="Periode">' + [[1, 'Hari ini'], [2, 'Kemarin'], [7, '7 hari'], [30, '30 hari'], ['M0', 'Bulan ini'], ['M1', 'Bulan lalu']].map(x => '<button class="' + (P === x[0] ? 'on' : '') + '" onclick="preset(' + (typeof x[0] === 'string' ? "'" + x[0] + "'" : x[0]) + ')">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="dr" title="Rentang tanggal kustom"><span aria-hidden="true">📅</span><input type="date" aria-label="Dari tanggal" value="' + D.from + '" max="' + D.today + '" onchange="D.from=this.value;if(D.to<D.from)D.to=D.from;D.preset=0;D.date=\'\';load(true)"><i>–</i><input type="date" aria-label="Sampai tanggal" value="' + D.to + '" max="' + D.today + '" onchange="D.to=this.value;if(D.from>D.to)D.from=D.to;D.preset=0;D.date=\'\';load(true)"></div></div>' +
+    '<div class="tb-r"><span class="upd">🕒 Diperbarui ' + hm + ' WIB</span><button class="btn sm" onclick="load(true)">↻ Muat ulang</button></div></div>' + remHtml() + '</div>';
 }
 function preset(n) { D.preset = n; D.date = ''; if (n === 'M0') { D.to = D.today; D.from = D.today.slice(0, 8) + '01'; } else if (n === 'M1') { const y = +D.today.slice(0, 4), m = +D.today.slice(5, 7), py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1, last = new Date(Date.UTC(py, pm, 0)).getUTCDate(); D.from = py + '-' + String(pm).padStart(2, '0') + '-01'; D.to = py + '-' + String(pm).padStart(2, '0') + '-' + String(last).padStart(2, '0'); } else if (n === 1) { D.from = D.to = D.today; } else if (n === 2) { D.from = D.to = addD(D.today, -1); } else { D.to = D.today; D.from = addD(D.today, -(n - 1)); } load(true); }
 
 /* ===================== turunan ===================== */
-function issuesOf(rows) { return rows.filter(x => x.st !== 'OK' && x.st !== 'WAIT'); }
+function issuesOf(rows) { return rows.filter(x => !NOISS[x.st]); }
 function sev(x) { return ST[x.st].w * 1000 + Math.abs(x.s - x.o) * 10 + (x.res ? 0 : 5); }
 function sums(d) {
   const r = d.rows, c = k => r.filter(x => x.st === k), pcs = (l, f) => l.reduce((a, x) => a + f(x), 0);
   const ns = c('NOSCAN'), nd = c('NODMS'), ls = c('LESS'), mr = c('MORE');
-  return { ns, nd, ls, mr, nsPcs: pcs(ns, x => x.o), ndPcs: pcs(nd, x => x.s), qty: ls.length + mr.length, qtyPcs: pcs(ls.concat(mr), x => Math.abs(x.s - x.o)), issues: ns.length + nd.length + ls.length + mr.length, wait: c('WAIT').length, kurang: pcs(r.filter(x => x.st !== 'WAIT' && x.s > x.o), x => x.s - x.o), lebih: pcs(r.filter(x => x.st !== 'WAIT' && x.o > x.s), x => x.o - x.s) };
+  return { ns, nd, ls, mr, nsPcs: pcs(ns, x => x.o), ndPcs: pcs(nd, x => x.s), qty: ls.length + mr.length, qtyPcs: pcs(ls.concat(mr), x => Math.abs(x.s - x.o)), issues: ns.length + nd.length + ls.length + mr.length, wait: c('WAIT').length, ng: c('NGEN').length, kurang: pcs(r.filter(x => x.st !== 'WAIT' && x.st !== 'NGEN' && x.s > x.o), x => x.s - x.o), lebih: pcs(r.filter(x => x.st !== 'WAIT' && x.st !== 'NGEN' && x.o > x.s), x => x.o - x.s) };
 }
 
 /* ===================== render ===================== */
@@ -298,18 +338,16 @@ function render() {
     tile(t.unres ? 'crit' : 'good', '📝', 'Belum ditinjau', fmt(t.unres), 'temuan', t.unres ? 'belum ada keterangan SM' : 'semua sudah diberi keterangan', 'UNRES', X.issues ? (X.issues - t.unres) / X.issues * 100 : 100) + '</div>';
   const side = '<div class="h2s"><div class="st"><div class="n c-crit-t">' + (X.kurang ? '−' + fmt(X.kurang) : '0') + ' <small>pcs</small></div><div class="t"><b>Potensi stok fisik kurang</b>keluar fisik lebih banyak dari catatan DMS</div></div><div class="div"></div>' +
     '<div class="st"><div class="n c-warn-t">' + (X.lebih ? '+' + fmt(X.lebih) : '0') + ' <small>pcs</small></div><div class="t"><b>Potensi stok fisik lebih</b>tercatat keluar di DMS, tetapi tidak di-scan</div></div><div class="div"></div>' +
+    '<div class="st"><div class="n c-neu-t">' + fmt(t.ngPcs || 0) + ' <small>pcs</small></div><div class="t"><b>Non Genuine (di luar DMS)</b>' + (X.ng ? X.ng + ' part, dicatat terpisah' : 'tidak ada') + '</div></div><div class="div"></div>' +
     '<div class="st"><div class="n c-neu-t">' + fmt(X.wait) + ' <small>part</small></div><div class="t"><b>Menunggu upload DMS</b>belum dinilai, tidak dihitung sebagai temuan</div></div></div>';
   const hero = '<section class="hero2 ' + hc + '" role="status">' + gauge + '<div class="h2m"><div class="ey"><span aria-hidden="true">' + vi + '</span> Status akurasi · ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to) + ' (' + perTxt + ')') + '</div><h2>' + vh + '</h2><p>' + vp + '</p>' + (vb ? '<div class="vb">' + vb + '</div>' : '') + '<div class="meta">Upload DMS terakhir: ' + upTxt + '</div></div>' + side + '</section>';
   /* ---- kalender ---- */
   const cal = '<div class="card"><h2>Akurasi per hari <span class="chip c-neu">📅 ' + perTxt + (single ? '' : ' · ' + dShort(d.from) + ' – ' + dShort(d.to)) + '</span> <span class="sub">klik tanggal untuk memfilter temuan</span></h2><div class="cal">' + d.days.map(x => { const b = x.wait && x.acc == null ? 'neu' : band(x.acc); return '<button class="day ' + b + (D.date === x.d ? ' on' : '') + '" onclick="D.date=D.date===\'' + x.d + '\'?\'\':\'' + x.d + '\';render()" aria-label="' + x.d + ' ' + BL[b] + '"><b>' + dDow(x.d) + '</b><b>' + dShort(x.d) + '</b><span class="ic">' + BI[b] + '</span><span class="pc">' + (x.acc == null ? '–' : fmt(x.acc * 100, 0) + '%') + '</span><small>' + (x.rows - x.ok) + ' temuan</small></button>'; }).join('') + '</div><div class="legend"><span><b>✔</b> ≥ ' + fmt(TARGET * 100) + '% akurat</span><span><b>⚠</b> 90–98% perlu perhatian</span><span><b>✖</b> &lt; 90% tidak akurat</span><span><b>⏳</b> menunggu upload DMS</span></div></div>';
   /* ---- temuan prioritas ---- */
-  let fl = issuesOf(d.rows); if (D.date) fl = fl.filter(x => x.d === D.date); fl.sort((a, b) => sev(b) - sev(a));
-  const topN = D.all ? fl.length : 6;
-  const finds = '<div class="card" id="finds"><h2>Temuan prioritas <span class="sub">' + (D.date ? 'tanggal ' + dShort(D.date) + ' · ' : '') + fl.length + ' temuan, diurutkan dari yang paling berisiko</span></h2>' + (D.date ? '<button class="btn sm" onclick="D.date=\'\';render()">✕ Hapus filter tanggal</button>' : '') +
-    (fl.length ? fl.slice(0, topN).map(findCard).join('') + (fl.length > topN ? '<div style="text-align:center;margin-top:12px"><button class="btn" onclick="D.all=true;render();go(\'finds\')">Tampilkan semua ' + fl.length + ' temuan</button></div>' : '') : '<div class="empty"><div class="big">🎉</div><b>Tidak ada temuan' + (D.date ? ' pada tanggal ini' : '') + '</b><div>Scan Part Staff cocok dengan outbound DMS.</div></div>') + '</div>';
+  const finds = findsHtml();
   /* ---- tren ---- */
-  const trend = '<div class="grid2"><div class="card"><h2>Tren akurasi 14 hari</h2><div class="lead">Garis putus-putus = target ' + fmt(TARGET * 100) + '%. Hari tanpa outbound DMS tidak digambar.</div><div class="cwrap"><canvas id="chA" role="img" aria-label="Tren akurasi harian"></canvas></div></div>' +
-    '<div class="card"><h2>Jenis temuan per hari</h2><div class="legend"><span><i class="sw" style="background:var(--crit)"></i>✖ Tidak ada di DMS</span><span><i class="sw" style="background:var(--warn)"></i>⚠ Tidak di-scan</span><span><i class="sw" style="background:var(--ser)"></i>▲▼ Selisih qty</span></div><div class="cwrap"><canvas id="chB" role="img" aria-label="Jumlah temuan per hari per jenis"></canvas></div></div></div>';
+  const trend = '<div class="trendcol"><div class="grid2"><div class="card"><h2>Tren akurasi 14 hari</h2><div class="lead">Garis putus-putus = target ' + fmt(TARGET * 100) + '%. Hari tanpa outbound DMS tidak digambar.</div><div class="cwrap"><canvas id="chA" role="img" aria-label="Tren akurasi harian"></canvas></div></div>' +
+    '<div class="card"><h2>Jenis temuan per hari</h2><div class="legend"><span><i class="sw" style="background:var(--crit)"></i>✖ Tidak ada di DMS</span><span><i class="sw" style="background:var(--warn)"></i>⚠ Tidak di-scan</span><span><i class="sw" style="background:var(--ser)"></i>▲▼ Selisih qty</span></div><div class="cwrap"><canvas id="chB" role="img" aria-label="Jumlah temuan per hari per jenis"></canvas></div></div></div></div>';
   /* ---- tim ---- */
   const multi = d.cabs.length > 1, bar = (v, c) => '<span class="bar"><i style="width:' + Math.round((v == null ? 0 : v) * 100) + '%;background:' + COL[c] + '"></i></span>';
   const staffT = '<div class="card"><h2>Part Staff <span class="sub">ketepatan scan</span></h2><div class="lead">Dihitung dari pcs yang di-scan dan sudah bisa dinilai. “Perlu dicek” = pcs yang di-scan tapi tidak cocok dengan DMS.</div><div class="tw"><table><thead><tr><th class="l">Staf</th>' + (multi ? '<th class="l">Dealer</th>' : '') + '<th>Scan</th><th>Pcs</th><th class="l">Ketepatan</th><th>Perlu dicek</th><th>Dibatalkan</th></tr></thead><tbody>' +
@@ -318,22 +356,102 @@ function render() {
     (d.sa.length ? d.sa.map(s => { const a = s.lines ? s.ok / s.lines : null, b = band(a); return '<tr><td class="l"><b>' + esc(s.name) + '</b></td>' + (multi ? '<td class="l">' + esc(s.cab) + '</td>' : '') + '<td>' + s.lines + '</td><td>' + fmt(s.pcs) + '</td><td class="l">' + bar(a, b) + '<b>' + pc(a, 0) + '</b> <span class="chip c-' + b + '">' + BI[b] + '</span></td><td>' + (s.miss ? '<b style="color:var(--critT)">' + s.miss + '</b>' : '0') + '</td></tr>'; }).join('') : '<tr><td class="l" colspan="6"><div class="empty">Belum ada data outbound.</div></td></tr>') + '</tbody></table></div><div class="lead" style="margin:8px 0 0">Nama SA dibaca dari kolom pembuat pada file outbound bila ada. File DMS saat ini tidak memuatnya, sehingga baris ini bisa kosong.</div></div>';
   const cabT = multi ? '<div class="card"><h2>Perbandingan dealer</h2><div class="tw"><table><thead><tr><th class="l">Dealer</th><th class="l">Akurasi</th><th>Cakupan scan</th><th>Tidak di-scan</th><th>Tidak ada di DMS</th><th>Selisih qty</th><th>Menunggu DMS</th><th class="l">Upload terakhir</th></tr></thead><tbody>' +
     d.cabs.slice().sort((a, b) => (a.acc == null) - (b.acc == null) || a.acc - b.acc).map(c => { const b = band(c.acc); return '<tr><td class="l"><b>' + esc(cabLabel(c.cab)) + '</b></td><td class="l">' + bar(c.acc, b) + '<b>' + pc(c.acc, 1) + '</b> <span class="chip c-' + b + '">' + BI[b] + '</span></td><td>' + pc(c.cov, 1) + '</td><td>' + c.st.NOSCAN + '</td><td>' + c.st.NODMS + '</td><td>' + (c.st.LESS + c.st.MORE) + '</td><td>' + c.wait + '</td><td class="l">' + (c.up ? esc(c.up.at.slice(0, 16)) : '<span class="chip c-warn">⚠ belum upload</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' : '';
+  /* ---- penyebab temuan ---- */
+  const iss = issuesOf(d.rows), cz = {}; iss.forEach(x => { const k = x.res ? x.res.code : '_'; (cz[k] = cz[k] || { n: 0, p: 0 }); cz[k].n++; cz[k].p += Math.abs(x.s - x.o); });
+  const czKeys = Object.keys(cz).sort((a, b) => cz[b].n - cz[a].n), czMax = Math.max(1, ...czKeys.map(k => cz[k].n));
+  const cause = '<div class="card"><h2>Penyebab temuan <span class="sub">dari keterangan yang diisi SM</span></h2>' + (czKeys.length ? czKeys.map(k => { const lab = k === '_' ? '📝 Belum ada keterangan' : esc(d.resCodes[k] || k); return '<div style="display:grid;grid-template-columns:minmax(150px,260px) 1fr 130px;gap:10px;align-items:center;margin-top:8px;font-size:13px"><span' + (k === '_' ? ' style="font-weight:700;color:var(--critT)"' : '') + '>' + lab + '</span><span class="bar" style="width:100%;height:10px"><i style="width:' + Math.round(cz[k].n / czMax * 100) + '%;background:' + (k === '_' ? 'var(--crit)' : 'var(--p2)') + '"></i></span><span style="text-align:right"><b>' + cz[k].n + '</b> baris · ' + fmt(cz[k].p) + ' pcs</span></div>'; }).join('') : '<div class="empty" style="padding:14px">Belum ada temuan pada periode ini.</div>') + '</div>';
+  /* ---- daftar Non Genuine (SM / Admin) ---- */
+  const admin = S.me.cabs.includes('*'), cabOpts = (admin ? '<option value="*">Semua dealer</option>' : '') + myCabs().map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('');
+  const ngC = !canEdit() ? '' : '<div class="card" id="ngcard"><h2>Daftar Non Genuine <span class="sub">part di luar DMS · tidak dihitung dalam akurasi, tetap tercatat</span></h2><div class="lead">Daftarkan part yang memang tidak pernah ada di DMS (non genuine / aftermarket). Setiap pendaftaran dan pencabutan tercatat siapa dan kapan. Kartu “Non Genuine” di atas menampilkan jumlah pcs yang keluar.</div>' +
+    '<div class="ctl"><div><label>Dealer</label><select id="ngCab">' + cabOpts + '</select></div><div><label>Part No.</label><input id="ngP" placeholder="mis. ABC-123"></div><div style="flex:1;min-width:150px"><label>Nama part</label><input id="ngN" style="width:100%" placeholder="opsional"></div><div style="flex:1;min-width:150px"><label>Catatan</label><input id="ngC" style="width:100%" placeholder="mis. aftermarket oli"></div><button class="btn p" onclick="ngAddUi()">Daftarkan</button></div>' +
+    '<div class="tw"><table><thead><tr><th class="l">Part No.</th><th class="l">Nama</th><th class="l">Dealer</th><th class="l">Catatan</th><th class="l">Didaftarkan</th><th></th></tr></thead><tbody>' + ((d.ng || []).length ? d.ng.map(n => '<tr><td class="l"><b>' + esc(n.p) + '</b></td><td class="l">' + esc(n.n || '–') + '</td><td class="l">' + (n.cab === '*' ? 'Semua dealer' : esc(cabLabel(n.cab))) + '</td><td class="l" style="white-space:normal">' + esc(n.note || '–') + '</td><td class="l">' + esc(n.by) + '<span class="sub">' + esc(n.at.slice(0, 16)) + '</span></td><td><button class="btn sm" onclick="ngDelUi(\'' + esc(n.cab) + '\',\'' + esc(n.p).replace(/'/g, '') + '\')">Cabut</button></td></tr>').join('') : '<tr><td class="l" colspan="6"><div class="empty">Belum ada part Non Genuine terdaftar.</div></td></tr>') + '</tbody></table></div></div>';
   /* ---- detail ---- */
   const detail = '<div class="card" id="detail"><h2>Detail per part <span class="sub" id="dtCount"></span><span class="sp"></span><button class="btn sm" onclick="exportXls()">⬇ Export Excel</button></h2><div class="ctl"><div style="flex:1;min-width:180px"><label>Cari part / nama / no. dokumen</label><input style="width:100%" value="' + esc(D.q) + '" oninput="D.q=this.value;detailTable()" placeholder="cari…"></div></div><div class="seg" id="dtSeg" style="margin-top:10px"></div><div class="tw" id="dtTbl"></div>' +
-    '<div class="how" style="margin-top:12px"><b>Cara membaca:</b> data dibandingkan per dealer + tanggal + Part No. (qty dijumlah). <b>✔ Sesuai</b> = scan sama dengan outbound DMS. <b>⚠ Tidak di-scan</b> = ada di DMS, tidak ada scan. <b>✖ Tidak ada di DMS</b> = di-scan keluar, tidak ada outbound. <b>▼▲ Selisih qty</b> = jumlah berbeda. <b>Selisih stok = DMS − Scan</b>: tanda <b>−</b> = potensi stok fisik kurang dari sistem (keluar fisik lebih banyak dari catatan DMS); tanda <b>+</b> = potensi stok fisik lebih (tercatat keluar di DMS tetapi tidak ter-scan). <b>⏳ Menunggu DMS</b> = outbound tanggal itu belum diupload, jadi belum dinilai. Jenis yang dibandingkan: transfer (PTO), penjualan counter (PSO), dan work order (RO).</div></div>';
-  A.innerHTML = ctlHtml() + hero + kpis + cal + finds + trend + staffT + saT + cabT + detail;
+    '<div class="how" style="margin-top:12px"><b>Cara membaca:</b> data dibandingkan per dealer + tanggal + Part No. (qty dijumlah). <b>✔ Sesuai</b> = scan sama dengan outbound DMS. <b>⚠ Tidak di-scan</b> = ada di DMS, tidak ada scan. <b>✖ Tidak ada di DMS</b> = di-scan keluar, tidak ada outbound. <b>▼▲ Selisih qty</b> = jumlah berbeda. <b>Selisih stok = DMS − Scan</b>: tanda <b>−</b> = potensi stok fisik kurang dari sistem (keluar fisik lebih banyak dari catatan DMS); tanda <b>+</b> = potensi stok fisik lebih (tercatat keluar di DMS tetapi tidak ter-scan). <b>⏳ Menunggu DMS</b> = outbound tanggal itu belum diupload, jadi belum dinilai. <b>🏷 Di luar DMS</b> = part Non Genuine terdaftar yang tidak ada di DMS: dicatat terpisah, tidak dihitung dalam akurasi. Jenis yang dibandingkan: transfer (PTO), penjualan counter (PSO), dan work order (RO).</div></div>';
+  A.innerHTML = ctlHtml() + hero + kpis + cal + '<div class="split">' + finds + trend + '</div>' + cause + staffT + saT + cabT + ngC + detail;
   charts(); detailTable();
 }
 function go(id) { const e = $(id); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-function findCard(x) {
-  const s = ST[x.st], diff = x.o - x.s, docs = x.docs.length ? 'Dokumen DMS: ' + esc(x.docs.join(', ')) : '', mgr = canEdit();
-  return '<div class="find ' + s.c + '"><div class="fh">' + chip(x.st) + '<span class="fp">' + esc(x.p) + '</span><span class="fn">' + esc(x.n) + '</span><span class="sp"></span><span class="fn">' + dDow(x.d) + ', ' + dShort(x.d) + (D.cab === 'ALL' ? ' · ' + esc(x.cab) : '') + '</span></div>' +
+function findCard(x, vi) {
+  const s = ST[x.st], diff = x.o - x.s, docs = x.docs.length ? 'Dokumen DMS: ' + esc(x.docs.join(', ')) : '', mgr = canEdit(), on = !!D.sel[rk(x)];
+  return '<div class="find ' + s.c + (on ? ' sel' : '') + (D.fi === vi ? ' kf' : '') + '" id="fc' + vi + '" onclick="fcClick(event,' + vi + ')"><div class="fh">' + (mgr ? '<input type="checkbox" class="fck" ' + (on ? 'checked' : '') + ' onchange="selTog(' + vi + ')" aria-label="Pilih ' + esc(x.p) + '">' : '') + chip(x.st) + nmChip(x) + ageChip(x) + '<span class="fp">' + esc(x.p) + '</span><span class="fn">' + esc(x.n) + '</span><span class="sp"></span><span class="fn">' + dDow(x.d) + ', ' + dShort(x.d) + (D.cab === 'ALL' ? ' · ' + esc(x.cab) : '') + '</span></div>' +
     '<div class="fq"><div>DI-SCAN<b>' + fmt(x.s) + '</b></div><div>OUTBOUND DMS<b>' + fmt(x.o) + '</b></div><div>SELISIH STOK<b style="color:var(--' + (s.c === 'crit' ? 'critT' : s.c === 'warn' ? 'warnT' : 'serT') + ')">' + (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff)) + '</b></div></div>' +
     '<div class="fx"><b>' + s.h + '</b></div>' + (x.x ? '<span class="hint">🔎 ' + esc(x.x) + '</span>' : '') +
     '<div class="fa"><b>Langkah:</b> ' + s.a + '</div><div class="fm">' + (x.staff.length ? 'Part Staff: ' + esc(x.staff.join(', ')) + ' · ' : '') + (x.by.length ? 'SA: ' + esc(x.by.join(', ')) + ' · ' : '') + docs + ' <button class="btn sm" style="margin-left:6px" onclick="invest(' + D.data.rows.indexOf(x) + ')">🔍 Selidiki</button></div>' +
     (mgr ? resUi(x) : (x.res ? '<div class="fm">Keterangan SM: <b>' + esc(D.data.resCodes[x.res.code]) + '</b>' + (x.res.note ? ' — ' + esc(x.res.note) : '') + '</div>' : '')) + '</div>';
 }
+
+/* ===================== antrean tindak lanjut SM ===================== */
+const rk = x => x.cab + '|' + x.d + '|' + x.p;
+function findsAll() {
+  let fl = issuesOf(D.data.rows); if (D.date) fl = fl.filter(x => x.d === D.date);
+  const base = fl.length, un = fl.filter(x => !x.res).length, ag = fl.filter(x => x.age >= 3 && (!x.res || x.res.code === 'SIGN_IN')).length;
+  if (D.ff === 'UNRES') fl = fl.filter(x => !x.res); else if (D.ff === 'AGED') fl = fl.filter(x => x.age >= 3 && (!x.res || x.res.code === 'SIGN_IN'));
+  fl.sort((a, b) => sev(b) - sev(a)); return { fl, base, un, ag };
+}
+function selCount() { return Object.keys(D.sel).length; }
+function bbarHtml() {
+  if (!canEdit()) return '';
+  const n = selCount(), o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (D.bc === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
+  const allOn = D.vis.length && D.vis.every(x => D.sel[rk(x)]);
+  return '<label class="ck"><input type="checkbox" class="fck" ' + (allOn ? 'checked' : '') + ' onchange="selAll(this.checked)"> Pilih yang tampil (' + D.vis.length + ')</label>' +
+    (n ? '<span class="chip c-neu">' + n + ' dipilih</span><select id="bbc" onchange="D.bc=this.value">' + o + '</select><input type="text" id="bbn" style="flex:1;min-width:150px" placeholder="catatan (wajib bila “Lainnya”)" value="' + esc(D.bn) + '" oninput="D.bn=this.value"><button class="btn p sm" id="bbgo" onclick="bulkApply()">Terapkan ke ' + n + ' temuan</button><button class="btn sm" onclick="selAll(false)">Batal pilih</button>' : '<span class="fm" style="color:var(--mut);font-size:12.5px">Centang beberapa temuan untuk memberi satu keterangan sekaligus.</span>');
+}
+function findsHtml() {
+  const d = D.data, q = findsAll(), fl = q.fl, topN = D.all ? fl.length : 6, vis = fl.slice(0, topN); D.vis = vis;
+  const keep = {}; vis.forEach(x => { if (D.sel[rk(x)]) keep[rk(x)] = x; }); D.sel = keep; if (D.fi >= vis.length) D.fi = vis.length - 1;
+  const chipB = (v, l, n) => '<button class="' + (D.ff === v ? 'on' : '') + '" onclick="ffSet(\'' + v + '\')">' + l + ' (' + n + ')</button>';
+  return '<div class="card" id="finds"><div class="printhd">Antrean tindak lanjut · ' + esc(d.cab === 'ALL' ? 'Semua dealer' : cabLabel(D.cab)) + ' · ' + dShort(d.from) + (d.from !== d.to ? ' – ' + dShort(d.to) : '') + ' · dicetak ' + new Date().toLocaleString('id-ID') + '</div>' +
+    '<h2>Temuan prioritas <span class="sub">' + (D.date ? 'tanggal ' + dShort(D.date) + ' · ' : '') + fl.length + ' temuan, diurutkan dari yang paling berisiko</span></h2>' +
+    '<div class="fbar"><div class="seg">' + chipB('', 'Semua', q.base) + chipB('UNRES', '📝 Belum ditinjau', q.un) + chipB('AGED', '⏰ Menua ≥ 3 hari', q.ag) + '</div>' + (D.date ? '<button class="btn sm" onclick="D.date=\'\';render()">✕ Hapus filter tanggal</button>' : '') + '<span class="sp"></span><span class="kbh">' + (canEdit() ? '<kbd>J</kbd>/<kbd>K</kbd> pindah · <kbd>Spasi</kbd> centang · <kbd>Enter</kbd> selidiki · <kbd>A</kbd> pilih semua' : '<kbd>J</kbd>/<kbd>K</kbd> pindah · <kbd>Enter</kbd> selidiki') + '</span><button class="btn sm" onclick="printFinds()">🖨 Cetak</button><button class="btn sm" onclick="exportQueue()">⬇ Excel</button></div>' +
+    (canEdit() ? '<div class="bbar' + (selCount() ? ' on' : '') + '" id="bbar">' + bbarHtml() + '</div>' : '') +
+    (fl.length ? vis.map((x, i) => findCard(x, i)).join('') + (fl.length > topN ? '<div style="text-align:center;margin-top:12px"><button class="btn" onclick="D.all=true;rf();go(\'finds\')">Tampilkan semua ' + fl.length + ' temuan</button></div>' : '') : '<div class="empty"><div class="big">🎉</div><b>Tidak ada temuan' + (D.date ? ' pada tanggal ini' : D.ff ? ' untuk filter ini' : '') + '</b><div>' + (D.ff ? 'Coba filter “Semua”.' : 'Scan Part Staff cocok dengan outbound DMS.') + '</div></div>') + '</div>';
+}
+function rf() { const e = $('finds'); if (!e) return; const t = document.createElement('div'); t.innerHTML = findsHtml(); e.replaceWith(t.firstElementChild); }
+function ffSet(v) { D.ff = D.ff === v ? '' : v; D.fi = -1; rf(); }
+function bbarUp() { const b = $('bbar'); if (!b) return; b.className = 'bbar' + (selCount() ? ' on' : ''); b.innerHTML = bbarHtml(); }
+function selTog(i) {
+  const x = D.vis[i]; if (!x || !canEdit()) return; const k = rk(x); if (D.sel[k]) delete D.sel[k]; else D.sel[k] = x;
+  const c = $('fc' + i); if (c) { c.classList.toggle('sel', !!D.sel[k]); const ck = c.querySelector('.fck'); if (ck) ck.checked = !!D.sel[k]; } bbarUp();
+}
+function selAll(on) { D.sel = {}; if (on) D.vis.forEach(x => { D.sel[rk(x)] = x; }); if (!on) { D.bc = ''; D.bn = ''; } rf(); }
+function fcClick(e, i) { if (e.target.closest('button,select,input,a,label')) return; fcFocus(i); }
+function fcFocus(i, scroll) {
+  const o = $('fc' + D.fi); if (o) o.classList.remove('kf'); D.fi = i; const c = $('fc' + i); if (c) { c.classList.add('kf'); if (scroll) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+async function bulkApply() {
+  const items = Object.keys(D.sel).map(k => D.sel[k]), code = D.bc, note = (D.bn || '').trim();
+  if (!items.length) return; if (!code) { toast('Pilih keterangan dulu'); return; } if (code === 'LAIN' && !note) { toast('“Lainnya” wajib disertai catatan'); return; }
+  if (!confirm('Terapkan keterangan “' + D.data.resCodes[code] + '” ke ' + items.length + ' temuan?' + (items.length > 1 ? '\n\nKeterangan lama pada temuan terpilih akan diganti.' : ''))) return;
+  const b = $('bbgo'); if (b) { b.disabled = true; b.textContent = 'Menyimpan…'; }
+  try {
+    const r = await api('resolveBulk', { items: items.map(x => ({ cab: x.cab, date: x.d, part: x.p })), code, note });
+    if (!r.ok) { toast(r.msg); if (b) { b.disabled = false; b.textContent = 'Terapkan ke ' + items.length + ' temuan'; } return; }
+    items.forEach(x => { x.res = r.res; }); D.data.total.unres = D.data.rows.filter(y => !NOISS[y.st] && !y.res).length;
+    D.sel = {}; D.bc = ''; D.bn = ''; toast(r.n + ' temuan diberi keterangan' + (code === 'NON_GENUINE' ? '. Untuk mendaftarkan Non Genuine, buka 🔍 Selidiki per part.' : ''), 3600); render();
+  } catch (e) { toast(e.message); if (b) { b.disabled = false; b.textContent = 'Terapkan ke ' + items.length + ' temuan'; } }
+}
+function printFinds() {
+  const prev = D.all; D.all = true; rf(); document.body.classList.add('pf');
+  const done = () => { document.body.classList.remove('pf'); D.all = prev; rf(); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); setTimeout(() => window.print(), 80);
+}
+function exportQueue() {
+  const l = findsAll().fl, d = D.data;
+  const A = [['Tanggal', 'Dealer', 'Part No.', 'Nama part', 'Qty scan', 'Qty DMS', 'Selisih stok (DMS - scan)', 'Status', 'Umur (hari)', 'Penjelasan', 'Staf scan', 'No. dokumen DMS', 'Keterangan SM', 'Catatan SM', 'Oleh', 'Pada']].concat(l.map(x => [x.d, x.cab, x.p, x.n, x.s, x.o, x.o - x.s, ST[x.st].l, x.age || 0, x.note, x.staff.join(', '), x.docs.join(', '), x.res ? d.resCodes[x.res.code] : '', x.res ? x.res.note : '', x.res ? x.res.by : '', x.res ? x.res.at : '']));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(A), 'Antrean'); XLSX.writeFile(wb, 'Antrean_Tindak_Lanjut_' + (d.cab === 'ALL' ? 'SEMUA' : d.cab) + '_' + d.from + (d.from !== d.to ? '_sd_' + d.to : '') + '.xlsx');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('inv') && D.fi >= 0) { const o = $('fc' + D.fi); if (o) o.classList.remove('kf'); D.fi = -1; } return; }
+  if (!D.data || $('inv') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA' || t === 'BUTTON' || t === 'A') return;
+  const k = e.key.toLowerCase(), n = D.vis.length; if (!n) return;
+  if (k === 'j' || (k === 'arrowdown' && D.fi >= 0)) { e.preventDefault(); fcFocus(Math.min(n - 1, D.fi + 1), true); }
+  else if (k === 'k' || (k === 'arrowup' && D.fi >= 0)) { e.preventDefault(); fcFocus(Math.max(0, D.fi - 1), true); }
+  else if ((k === 'enter' || k === 'o') && D.fi >= 0) { e.preventDefault(); invest(D.data.rows.indexOf(D.vis[D.fi])); }
+  else if ((k === ' ' || k === 'x') && D.fi >= 0 && canEdit()) { e.preventDefault(); selTog(D.fi); }
+  else if (k === 'a' && canEdit()) { e.preventDefault(); selAll(!(D.vis.length && D.vis.every(x => D.sel[rk(x)]))); }
+});
 /* ===================== selidiki ===================== */
 function closeInv() { const o = $('inv'); if (o) o.remove(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInv(); });
@@ -343,13 +461,14 @@ function invest(i) {
   if (x.st === 'WAIT') cl.push(['', 'Outbound DMS tanggal ini belum diupload, jadi belum bisa dinilai. Minta SM upload di akhir shift.']);
   const dup = {}; sc.forEach(r => { const k = r.by + '|' + r.t + '|' + r.q; dup[k] = (dup[k] || 0) + 1; });
   Object.keys(dup).filter(k => dup[k] > 1).forEach(k => { const p = k.split('|'); cl.push(['w', '<b>Kemungkinan scan ganda:</b> ' + dup[k] + ' scan identik (' + esc(p[0]) + ', jam ' + esc(p[1]) + ', qty ' + p[2] + '). Bila benar, Part Staff dapat membatalkan salah satunya di aplikasi scanner (tombol Batalkan).']); });
-  if (x.st !== 'WAIT' && x.st !== 'OK') {
+  if (x.st === 'NGEN') cl.push(['', 'Part ini <b>terdaftar Non Genuine</b> (di luar DMS). Keluar fisiknya dicatat terpisah dan tidak dihitung dalam akurasi. Pendaftaran bisa dicabut di kartu “Daftar Non Genuine”.']);
+  if (!NOISS[x.st]) {
     const gap = Math.abs(gapStok);
     if (x.s > x.o) {
       const one = sc.filter(r => r.q === gap);
       if (one.length) cl.push(['w', 'Ada scan sebesar <b>' + gap + ' pcs</b> (' + one.map(r => esc(r.by) + ' jam ' + esc(r.t)).join('; ') + ') yang sama dengan selisih. Periksa apakah barang itu memang keluar tetapi dokumen DMS-nya belum dibuat.']);
       if (x.o > 0 && x.s === x.o * 10) cl.push(['c', 'Qty scan tepat <b>10× lipat</b> DMS. Kemungkinan salah ketik qty saat scan.']);
-      if (x.st === 'NODMS') cl.push(['w', 'Tidak ada dokumen DMS untuk part ini pada tanggal tersebut padahal DMS tanggal ini sudah diupload. Cek ke SA: dokumen belum dibuat, atau dibuat di tanggal lain.']);
+      if (x.st === 'NODMS') { cl.push(['w', 'Tidak ada dokumen DMS untuk part ini pada tanggal tersebut padahal DMS tanggal ini sudah diupload. Kemungkinan: <b>(1)</b> barang belum di-Sign In sehingga stok DMS kosong, <b>(2)</b> barang <b>Non Genuine</b> yang memang tidak ada di DMS, <b>(3)</b> dokumen belum dibuat / dibuat di tanggal lain, <b>(4)</b> salah ketik Part No.']); if (x.nm) cl.push(['c', 'Part No. ini <b>tidak ada di master dealer</b>. Cek ejaan Part No. dulu; kalau benar, kemungkinan part baru / Non Genuine / belum di-Sign In.']); }
     } else {
       const one = ol.filter(r => r.q === gap);
       if (one.length) cl.push(['w', 'Dokumen <b>' + esc(one.map(r => r.doc).join(', ')) + '</b> (qty ' + gap + ') sama dengan selisih. Cek apakah barang di dokumen itu benar-benar keluar; jika ya, berarti belum di-scan.']);
@@ -362,23 +481,40 @@ function invest(i) {
   if (!cl.length) cl.push(['', 'Tidak ada hal yang perlu ditindaklanjuti.']);
   const sT = sc.length ? '<div class="tw"><table><thead><tr><th class="l">Jam</th><th class="l">Part Staff</th><th>Qty</th></tr></thead><tbody>' + sc.map(r => '<tr><td class="l">' + esc(r.t || '–') + '</td><td class="l">' + esc(r.by) + '</td><td>' + fmt(r.q) + '</td></tr>').join('') + '</tbody><tfoot><tr><td class="l" colspan="2">Total scan</td><td>' + fmt(sSc) + '</td></tr></tfoot></table></div>' : '<div class="empty" style="padding:10px">Tidak ada scan pada tanggal ini.</div>';
   const oT = ol.length ? '<div class="tw"><table><thead><tr><th class="l">No. dokumen</th><th class="l">Jenis</th><th class="l">Dibuat oleh</th><th class="l">No. WO</th><th>Qty</th></tr></thead><tbody>' + ol.map(r => '<tr><td class="l">' + esc(r.doc) + '</td><td class="l">' + esc(r.tp || '–') + '</td><td class="l">' + esc(r.by) + '</td><td class="l">' + esc(r.wo || '–') + '</td><td>' + fmt(r.q) + '</td></tr>').join('') + '</tbody><tfoot><tr><td class="l" colspan="4">Total outbound DMS</td><td>' + fmt(sOl) + '</td></tr></tfoot></table></div>' : '<div class="empty" style="padding:10px">' + (x.st === 'WAIT' ? 'Outbound DMS belum diupload.' : 'Tidak ada dokumen DMS untuk part ini.') + '</div>';
-  let foot;
-  if (canEdit() && x.st !== 'OK' && x.st !== 'WAIT') {
+  let foot; const ngBtn = (canEdit() && x.st === 'NODMS') ? '<div class="row"><button class="btn sm" onclick="invNg(' + i + ')">🏷 Daftarkan sebagai Non Genuine</button><span class="fm" style="align-self:center;color:var(--mut)">Part ini tidak akan dihitung lagi dalam akurasi, tetapi tetap tercatat.</span></div>' : '';
+  if (canEdit() && !NOISS[x.st]) {
     const o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (x.res && x.res.code === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
-    foot = '<h4>Keterangan SM</h4><div class="row"><select id="ivc">' + o + '</select><input id="ivn" style="flex:1;min-width:180px" placeholder="catatan (wajib bila “Lainnya”)" value="' + esc(x.res ? x.res.note : '') + '"><button class="btn p" onclick="invSave(' + i + ')">Simpan</button></div>' + (x.res ? '<div class="fm" style="margin-top:6px">✔ tersimpan oleh ' + esc(x.res.by) + ' · ' + esc(x.res.at.slice(5, 16)) + '</div>' : '');
+    foot = '<h4>Keterangan SM</h4><div class="row"><select id="ivc">' + o + '</select><input id="ivn" style="flex:1;min-width:180px" placeholder="catatan (wajib bila “Lainnya”)" value="' + esc(x.res ? x.res.note : '') + '"><button class="btn p" onclick="invSave(' + i + ')">Simpan</button></div>' + ngBtn + (x.res ? '<div class="fm" style="margin-top:6px">✔ tersimpan oleh ' + esc(x.res.by) + ' · ' + esc(x.res.at.slice(5, 16)) + '</div>' : '');
   } else foot = x.res ? '<h4>Keterangan SM</h4><div class="clue"><b>' + esc(D.data.resCodes[x.res.code]) + '</b>' + (x.res.note ? ' — ' + esc(x.res.note) : '') + '</div>' : '';
   closeInv();
   const el = document.createElement('div'); el.className = 'ov'; el.id = 'inv'; el.onclick = e => { if (e.target === el) closeInv(); };
   el.innerHTML = '<div class="dlg" role="dialog" aria-label="Selidiki selisih"><div class="dh">' + chip(x.st) + '<h3>' + esc(x.p) + '</h3><span style="color:var(--mut)">' + esc(x.n) + '</span><button class="btn sm x" onclick="closeInv()" aria-label="Tutup">✕ Tutup</button></div>' +
     '<div style="margin-top:4px;color:var(--mut);font-size:12.5px">' + dDow(x.d) + ', ' + dShort(x.d) + ' · ' + esc(cabLabel(x.cab)) + '</div>' +
-    '<div class="sum"><div>Di-scan<b>' + fmt(x.s) + '</b></div><div>Outbound DMS<b>' + fmt(x.o) + '</b></div><div>Selisih stok<b style="color:var(--' + (x.st === 'WAIT' ? 'neuT' : gapStok === 0 ? 'goodT' : 'critT') + ')">' + (x.st === 'WAIT' ? '—' : (gapStok > 0 ? '+' : gapStok < 0 ? '−' : '') + fmt(Math.abs(gapStok))) + '</b></div></div>' +
+    '<div class="sum"><div>Di-scan<b>' + fmt(x.s) + '</b></div><div>Outbound DMS<b>' + fmt(x.o) + '</b></div><div>Selisih stok<b style="color:var(--' + (NW(x) ? 'neuT' : gapStok === 0 ? 'goodT' : 'critT') + ')">' + (NW(x) ? '—' : (gapStok > 0 ? '+' : gapStok < 0 ? '−' : '') + fmt(Math.abs(gapStok))) + '</b></div></div>' +
     '<h4>Kemungkinan penyebab &amp; langkah</h4>' + cl.map(c => '<div class="clue ' + c[0] + '">' + c[1] + '</div>').join('') +
     '<h4>Rincian scan Part Staff</h4>' + sT + '<h4>Rincian outbound DMS</h4>' + oT + foot + '</div>';
   document.body.appendChild(el);
 }
 async function invSave(i) {
   const x = D.data.rows[i], code = $('ivc').value, note = $('ivn').value.trim();
-  try { const r = await api('resolve', { cab: x.cab, date: x.d, part: x.p, code, note }); if (!r.ok) { toast(r.msg); return; } x.res = r.res; D.data.total.unres = D.data.rows.filter(y => y.st !== 'OK' && y.st !== 'WAIT' && !y.res).length; toast(code ? 'Keterangan tersimpan' : 'Keterangan dihapus'); closeInv(); render(); } catch (e) { toast(e.message); }
+  try { const r = await api('resolve', { cab: x.cab, date: x.d, part: x.p, code, note }); if (!r.ok) { toast(r.msg); return; } x.res = r.res; D.data.total.unres = D.data.rows.filter(y => !NOISS[y.st] && !y.res).length; toast(code ? 'Keterangan tersimpan' : 'Keterangan dihapus'); closeInv(); render(); await offerNg(x, code); } catch (e) { toast(e.message); }
+}
+
+async function offerNg(x, code) {
+  if (code !== 'NON_GENUINE' || x.st !== 'NODMS' || !canEdit()) return;
+  if (confirm('Daftarkan part ' + x.p + ' sebagai Non Genuine?\n\nPart ini tidak akan dihitung lagi dalam akurasi, tetapi tetap tercatat di daftar Non Genuine (siapa dan kapan mendaftarkan).')) await ngReg(x);
+}
+async function ngReg(x) {
+  try { const r = await api('ngAdd', { cab: x.cab, part: x.p, name: x.n, note: 'Didaftarkan dari temuan ' + x.d }); if (!r.ok) { toast(r.msg); return; } toast('Part didaftarkan sebagai Non Genuine'); closeInv(); load(true); } catch (e) { toast(e.message); }
+}
+function invNg(i) { const x = D.data.rows[i]; if (confirm('Daftarkan part ' + x.p + ' sebagai Non Genuine?\n\nPart ini tidak akan dihitung lagi dalam akurasi, tetapi tetap tercatat di daftar Non Genuine.')) ngReg(x); }
+async function ngAddUi() {
+  const cab = $('ngCab').value, part = $('ngP').value.trim(); if (!part) { toast('Isi Part No. dulu'); return; }
+  try { const r = await api('ngAdd', { cab, part, name: $('ngN').value.trim(), note: $('ngC').value.trim() }); if (!r.ok) { toast(r.msg); return; } toast(r.dup ? 'Part sudah terdaftar' : 'Part didaftarkan sebagai Non Genuine'); load(true); } catch (e) { toast(e.message); }
+}
+async function ngDelUi(cab, part) {
+  if (!confirm('Cabut pendaftaran Non Genuine untuk ' + part + '?\n\nPart ini akan dibandingkan dengan DMS lagi. Riwayat pendaftaran tetap tersimpan.')) return;
+  try { const r = await api('ngDel', { cab, part }); if (!r.ok) { toast(r.msg); return; } toast('Pendaftaran dicabut'); load(true); } catch (e) { toast(e.message); }
 }
 function resUi(x) {
   const i = D.data.rows.indexOf(x), o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (x.res && x.res.code === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
@@ -386,7 +522,7 @@ function resUi(x) {
 }
 async function resSave(i, fromNote) {
   const x = D.data.rows[i], code = $('rs' + i).value, note = ($('rn' + i) || { value: '' }).value.trim(); if (fromNote && !code) return;
-  try { const r = await api('resolve', { cab: x.cab, date: x.d, part: x.p, code, note }); if (!r.ok) { toast(r.msg); $('rs' + i).value = x.res ? x.res.code : ''; return; } x.res = r.res; D.data.total.unres = D.data.rows.filter(y => y.st !== 'OK' && y.st !== 'WAIT' && !y.res).length; toast(code ? 'Keterangan tersimpan' : 'Keterangan dihapus'); render(); } catch (e) { toast(e.message); }
+  try { const r = await api('resolve', { cab: x.cab, date: x.d, part: x.p, code, note }); if (!r.ok) { toast(r.msg); $('rs' + i).value = x.res ? x.res.code : ''; return; } x.res = r.res; D.data.total.unres = D.data.rows.filter(y => !NOISS[y.st] && !y.res).length; toast(code ? 'Keterangan tersimpan' : 'Keterangan dihapus'); render(); await offerNg(x, code); } catch (e) { toast(e.message); }
 }
 
 /* ===================== tabel detail ===================== */
@@ -398,11 +534,11 @@ function dtFiltered() {
 }
 function detailTable() {
   const d = D.data, c = k => d.rows.filter(x => x.st === k).length, multiD = d.from !== d.to, multiC = d.cabs.length > 1;
-  const segs = [['ISSUE', 'Bermasalah (' + issuesOf(d.rows).length + ')'], ['NOSCAN', '⚠ Tidak di-scan (' + c('NOSCAN') + ')'], ['NODMS', '✖ Tidak ada di DMS (' + c('NODMS') + ')'], ['QTY', '▲▼ Selisih qty (' + (c('LESS') + c('MORE')) + ')'], ['UNRES', 'Belum ditinjau (' + d.total.unres + ')'], ['WAIT', '⏳ Menunggu (' + c('WAIT') + ')'], ['OK', '✔ Sesuai (' + c('OK') + ')'], ['ALL', 'Semua (' + d.rows.length + ')']];
+  const segs = [['ISSUE', 'Bermasalah (' + issuesOf(d.rows).length + ')'], ['NOSCAN', '⚠ Tidak di-scan (' + c('NOSCAN') + ')'], ['NODMS', '✖ Tidak ada di DMS (' + c('NODMS') + ')'], ['QTY', '▲▼ Selisih qty (' + (c('LESS') + c('MORE')) + ')'], ['UNRES', 'Belum ditinjau (' + d.total.unres + ')'], ['WAIT', '⏳ Menunggu (' + c('WAIT') + ')'], ['NGEN', '🏷 Di luar DMS (' + c('NGEN') + ')'], ['OK', '✔ Sesuai (' + c('OK') + ')'], ['ALL', 'Semua (' + d.rows.length + ')']];
   $('dtSeg').innerHTML = segs.map(s => '<button class="' + (D.f === s[0] ? 'on' : '') + '" onclick="D.f=\'' + s[0] + '\';detailTable()">' + s[1] + '</button>').join('') + (D.date ? '<button onclick="D.date=\'\';render()">📅 ' + dShort(D.date) + ' ✕</button>' : '');
   const l = dtFiltered(); $('dtCount').textContent = l.length + ' baris';
   $('dtTbl').innerHTML = '<table><thead><tr>' + (multiD ? '<th class="l">Tanggal</th>' : '') + (multiC ? '<th class="l">Dealer</th>' : '') + '<th class="l">Part No.</th><th class="l">Nama part</th><th>Scan</th><th>DMS</th><th title="DMS − Scan. Negatif = potensi stok fisik kurang">Selisih stok</th><th class="l">Status</th><th class="l">Penjelasan</th><th class="l">Staf scan</th>' + (canEdit() ? '<th class="l">Keterangan SM</th>' : '') + '</tr></thead><tbody>' +
-    (l.length ? l.slice(0, 500).map(x => { const i = d.rows.indexOf(x), df = x.o - x.s, wt = x.st === 'WAIT'; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (wt ? 'neuT' : df === 0 ? 'goodT' : 'critT') + ')">' + (wt ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + fmt(Math.abs(df))) + '</b></td><td class="l">' + chip(x.st) + ' <button class="btn sm" title="Selidiki" onclick="invest(' + i + ')">🔍</button></td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canEdit() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>') + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table>' + (l.length > 500 ? '<div class="lead" style="padding:8px">500 baris teratas ditampilkan; Export Excel memuat semuanya.</div>' : '');
+    (l.length ? l.slice(0, 500).map(x => { const i = d.rows.indexOf(x), df = x.o - x.s, wt = x.st === 'WAIT' || x.st === 'NGEN'; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (wt ? 'neuT' : df === 0 ? 'goodT' : 'critT') + ')">' + (wt ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + fmt(Math.abs(df))) + '</b></td><td class="l">' + chip(x.st) + nmChip(x) + ' <button class="btn sm" title="Selidiki" onclick="invest(' + i + ')">🔍</button></td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canEdit() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>') + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table>' + (l.length > 500 ? '<div class="lead" style="padding:8px">500 baris teratas ditampilkan; Export Excel memuat semuanya.</div>' : '');
 }
 function editRes(i) { D.date = D.data.rows[i].d; D.f = 'ISSUE'; D.q = D.data.rows[i].p; render(); go('finds'); }
 

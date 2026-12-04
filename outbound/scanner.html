@@ -131,7 +131,7 @@ function beep(ok) { try { AC = AC || new (window.AudioContext || window.webkitAu
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
 
 /* ===== state ===== */
-let S = { token: '', me: null, cab: '', cabName: '', today: '', master: [], mIdx: {}, binIdx: {}, alias: {}, scans: [], mver: '', resCodes: {}, boot0: null };
+let S = { token: '', me: null, cab: '', cabName: '', today: '', master: [], mIdx: {}, binIdx: {}, alias: {}, scans: [], mver: '', resCodes: {}, boot0: null, vd: '', showAll: false };
 
 /* ===== API ===== */
 async function api(fn, a, o) {
@@ -330,8 +330,20 @@ function handleRaw(raw) {
 function onManual() { const el = $('man'), v = el.value.trim(); if (!v) return; el.value = ''; handleRaw(v); }
 
 /* ===== layar Scan ===== */
+const isMg = () => !!(S.me && (S.me.role === 'SM' || S.me.role === 'Admin'));
+const sortScans = a => a.slice().sort((x, y) => ((y.status === 'PENDING') - (x.status === 'PENDING')) || (y.time > x.time ? 1 : y.time < x.time ? -1 : 0));
+const addDay = (d, n) => { const p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); };
+async function reloadScans(manual) {
+  if (!S.token || SHEET.open || (document.hidden && !manual)) return;
+  if (!S.vd && queue().length) { if (manual) toast('Masih ada scan menunggu terkirim'); return; }
+  const d = S.vd || S.today, mv = S.vd;
+  try { const r = await api('listScans', { date: d }, { timeout: 15000 }); if (!r || !r.ok) { manual && toast((r && r.msg) || 'Gagal memperbarui'); return; } if (mv !== S.vd) return; const rows = r.scans.map(rowObj); if (S.vd) TD.rows = rows; else S.scans = rows; if (!SHEET.open) vScan(); manual && toast('Daftar diperbarui'); }
+  catch (e) { manual && toast('Gagal memperbarui: ' + e.message); }
+}
+function setVd(v) { S.vd = v === S.today ? '' : v; S.showAll = false; TD.rows = S.vd ? [] : null; vScan(); if (S.vd) reloadScans(true); }
+setInterval(() => { if (isMg() && !S.vd) reloadScans(); }, 45000);
 function vScan() {
-  const mine = myScans(), tdy = mine.filter(x => x.status !== 'Batal'), pcs = tdy.filter(x => x.status !== 'REJECT').reduce((a, x) => a + (+x.qty || 0), 0);
+  const mine = sortScans(S.vd ? (TD.rows || []) : myScans()), tdy = mine.filter(x => x.status !== 'Batal'), pcs = tdy.filter(x => x.status !== 'REJECT').reduce((a, x) => a + (+x.qty || 0), 0);
   $('camBox').hidden = !CAM.on;
   $('view').innerHTML =
     (S.mwarn ? '<div class="info warn">Daftar part tidak bisa diperbarui otomatis dari Inventory Master (memakai data terakhir). Beri tahu SM / admin.</div>' : '') +
@@ -339,8 +351,9 @@ function vScan() {
     (CAM.on ? '<button class="btn ghost" style="flex:1" onclick="camStop()">⏹ Matikan kamera</button>' : '<button class="btn primary" style="flex:1;padding:15px" onclick="camStart()">📷 Mulai scan kamera</button>') + '</div>' +
     '<div class="manual" style="margin:0"><input id="man" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Ketik Part No. atau pakai alat scanner" onkeydown="if(event.key===\'Enter\')onManual()"><button class="btn primary" onclick="onManual()">Cari</button></div>' +
     '<p class="note">Label boleh berisi Part No. (biasa / 17 digit) atau Bin ID. Cabang dibaca dari login Anda: <b>' + esc(S.cabName || S.cab) + '</b>.</p></div>' +
-    '<div class="card"><h3>Scan hari ini <span class="sp"></span><span class="tag t-gry">' + tdy.length + ' scan · ' + fmt(pcs) + ' pcs</span></h3>' +
-    (mine.length ? mine.slice(0, 8).map(x => scanRow(x, true)).join('') + '' : '<p class="note">Belum ada scan hari ini.</p>') + '</div>';
+    '<div class="card"><h3>' + (S.vd ? 'Scan tanggal ' + esc(S.vd) : 'Scan hari ini') + ' <span class="sp"></span><span class="tag t-gry">' + tdy.length + ' scan · ' + fmt(pcs) + ' pcs</span> <button class="btn sm ghost" style="padding:4px 9px" onclick="reloadScans(true)" aria-label="Perbarui daftar">↻</button></h3>' +
+    (isMg() ? '<label class="fld" style="margin:0 0 6px">Lihat tanggal (SM / Admin bisa membatalkan scan sampai 3 hari ke belakang)<select onchange="setVd(this.value)">' + [0, 1, 2, 3].map(n => { const d = addDay(S.today, -n); return '<option value="' + d + '"' + ((S.vd || S.today) === d ? ' selected' : '') + '>' + (n ? n + ' hari lalu · ' : 'Hari ini · ') + d + '</option>'; }).join('') + '</select></label>' : '') +
+    (mine.length ? mine.slice(0, S.showAll ? 500 : 10).map(x => scanRow(x, true, isMg())).join('') + (mine.length > 10 ? '<div style="text-align:center;margin-top:8px"><button class="btn sm ghost" onclick="S.showAll=!S.showAll;vScan()">' + (S.showAll ? 'Ringkas' : 'Lihat semua (' + mine.length + ')') + '</button></div>' : '') : '<p class="note">' + (S.vd ? 'Tidak ada scan pada tanggal ini.' : 'Belum ada scan hari ini.') + '</p>') + '</div>';
   if (!CAM.on && !SHEET.open) setTimeout(() => { const e = $('man'); e && e.focus({ preventScroll: true }); }, 60);
 }
 function statTag(x) {
@@ -429,12 +442,12 @@ function askVoid(uid) {
 async function doVoid() {
   const why = $('vwhy').value.trim(); if (why.length < 3) { $('verr').textContent = 'Isi alasan (min. 3 karakter).'; return; }
   $('vbtn').disabled = true; $('vbtn').textContent = 'Memproses…';
-  try { const r = await api('voidScan', { uid: CUR.void, reason: why }); if (!r.ok) { $('verr').textContent = r.msg; $('vbtn').disabled = false; $('vbtn').textContent = 'Batalkan scan'; return; } const o = rowObj(r.row); setScan(o.uid, o); if (TD.rows) { const i = TD.rows.findIndex(y => y.uid === o.uid); if (i >= 0) TD.rows[i] = o; } closeSheet(); toast('Scan dibatalkan'); render(); }
+  try { const r = await api('voidScan', { uid: CUR.void, reason: why }); if (!r.ok) { $('verr').textContent = r.msg; $('vbtn').disabled = false; $('vbtn').textContent = 'Batalkan scan'; return; } const o = rowObj(r.row); if (o.date === S.today || S.scans.some(y => y.uid === o.uid)) setScan(o.uid, o); if (TD.rows) { const i = TD.rows.findIndex(y => y.uid === o.uid); if (i >= 0) TD.rows[i] = o; } closeSheet(); toast('Scan dibatalkan'); render(); }
   catch (e) { $('verr').textContent = e.message; $('vbtn').disabled = false; $('vbtn').textContent = 'Batalkan scan'; }
 }
 
 /* ===== start ===== */
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) { flushQueue(); refreshMaster(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) { flushQueue(); refreshMaster(); if (isMg() && !S.vd) reloadScans(); } });
 resume();
 
 </script>
