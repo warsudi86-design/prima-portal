@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Outbound Control · Dashboard Akurasi</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#F3F5FA;--card:#fff;--ink:#191919;--mut:#666;--bd:#E3E7F0;--p:#1F4E9E;--p2:#2F6FDB;--s1:#257de0;--grid:#E6E9F0;
+--good:#0aac23;--goodT:#006c10;--goodBg:#E6F6EA;--warn:#fbb315;--warnT:#7A4B00;--warnBg:#FFF4D6;--ser:#f18a59;--serT:#8A3A10;--serBg:#FDE9DD;--crit:#dc3c3d;--critT:#A52223;--critBg:#FCE6E6;--neu:#8A93A6;--neuT:#4A5366;--neuBg:#EEF0F5;--shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1014;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--bd:#2B2E35;--p:#6aabf1;--p2:#338ced;--s1:#338ced;--grid:#2B2E35;--goodT:#5BD36E;--goodBg:#12301A;--warnT:#FBC95A;--warnBg:#3A2D0B;--serT:#F5A47E;--serBg:#3B2316;--critT:#F28485;--critBg:#3C1A1B;--neuT:#B3BBCC;--neuBg:#23262D;--shadow:none}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:12px 14px 60px}
+header.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#1F4E9E,#2F6FDB);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}header.top small{display:block;opacity:.85;font-weight:500;font-size:12px}
+.sp{flex:1}
+.btn{border:1.5px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 13px;font-weight:600;cursor:pointer}
+.btn.p{background:var(--p2);border-color:var(--p2);color:#fff}.btn.sm{padding:5px 10px;font-size:13px}
+header.top .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card h2 .sub{font-size:12.5px;color:var(--mut);font-weight:500}
+.lead{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.ctl label{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:3px}
+.ctl select,.ctl input{padding:8px 10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:1.5px solid var(--bd);background:var(--card);border-radius:999px;padding:6px 13px;font-weight:600;font-size:13px;cursor:pointer}.seg button.on{background:var(--p2);border-color:var(--p2);color:#fff}
+/* login */
+#login{max-width:420px;margin:7vh auto;padding:0 14px}.lg{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.lg h1{margin:0 0 2px;font-size:20px}.lg p{margin:0 0 14px;color:var(--mut)}
+.fld{display:block;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--mut)}.fld select,.fld input{display:block;width:100%;margin-top:4px;padding:12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);font-size:16px}
+.err{color:var(--critT);font-size:13px;min-height:18px;margin-top:6px}
+.btn.big{width:100%;padding:13px;font-size:16px;margin-top:12px}
+/* verdict */
+.verdict{display:flex;gap:14px;align-items:flex-start;border-radius:16px;padding:16px 18px;margin-top:14px;border:1.5px solid}
+.verdict .vi{font-size:30px;line-height:1}.verdict h2{margin:0;font-size:18px}.verdict p{margin:4px 0 0;font-size:14px}
+.verdict .vb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.v-good{background:var(--goodBg);border-color:var(--good);color:var(--goodT)}.v-warn{background:var(--warnBg);border-color:var(--warn);color:var(--warnT)}.v-crit{background:var(--critBg);border-color:var(--crit);color:var(--critT)}.v-neu{background:var(--neuBg);border-color:var(--neu);color:var(--neuT)}
+.verdict .btn{background:rgba(255,255,255,.7);border-color:currentColor;color:inherit}
+@media (prefers-color-scheme:dark){.verdict .btn{background:rgba(0,0,0,.25)}}
+/* hero */
+.hero{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-top:14px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.gauge{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge svg{width:190px;height:190px}.gauge .gl{font-weight:700;margin-top:2px}.gauge .gs{font-size:12.5px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.kpi{border:1px solid var(--bd);border-left:5px solid var(--neu);border-radius:14px;padding:12px 14px;background:var(--card);cursor:pointer;text-align:left}
+.kpi:hover{box-shadow:var(--shadow)}.kpi .k{font-size:12.5px;color:var(--mut);font-weight:600;display:flex;gap:6px;align-items:center}.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:2px}.kpi .u{font-size:13px;font-weight:600;color:var(--mut)}.kpi .s{font-size:12.5px;color:var(--mut);margin-top:2px}
+.kpi.good{border-left-color:var(--good)}.kpi.warn{border-left-color:var(--warn)}.kpi.ser{border-left-color:var(--ser)}.kpi.crit{border-left-color:var(--crit)}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.c-good{background:var(--goodBg);color:var(--goodT)}.c-warn{background:var(--warnBg);color:var(--warnT)}.c-ser{background:var(--serBg);color:var(--serT)}.c-crit{background:var(--critBg);color:var(--critT)}.c-neu{background:var(--neuBg);color:var(--neuT)}
+/* calendar */
+.cal{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity}
+.day{flex:0 0 74px;scroll-snap-align:start;border:1.5px solid var(--bd);border-radius:12px;padding:8px 6px;text-align:center;cursor:pointer;background:var(--card)}
+.day b{display:block;font-size:12px;color:var(--mut)}.day .ic{font-size:20px;display:block;margin:2px 0}.day .pc{font-size:13px;font-weight:800}.day small{display:block;font-size:11px;color:var(--mut)}
+.day.good{border-color:var(--good)}.day.warn{border-color:var(--warn)}.day.crit{border-color:var(--crit)}.day.neu{border-style:dashed}.day.on{outline:3px solid var(--p2);outline-offset:1px}
+/* findings */
+.find{border:1px solid var(--bd);border-left:6px solid var(--neu);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}
+.find.crit{border-left-color:var(--crit)}.find.warn{border-left-color:var(--warn)}.find.ser{border-left-color:var(--ser)}
+.find .fh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.find .fp{font-weight:800;font-size:15px}.find .fn{color:var(--mut);font-size:13px}
+.find .fq{display:flex;gap:18px;margin:8px 0;flex-wrap:wrap}.find .fq div{font-size:12px;color:var(--mut);font-weight:600}.find .fq b{display:block;font-size:22px;color:var(--ink);line-height:1.1}
+.find .fx{font-size:13.5px}.find .fa{font-size:13px;color:var(--mut);margin-top:6px;padding:8px 10px;background:var(--neuBg);border-radius:10px}.find .fa b{color:var(--ink)}
+.find .fm{font-size:12px;color:var(--mut);margin-top:6px}.find select,.find input{padding:7px 9px;border:1.5px solid var(--bd);border-radius:9px;background:var(--card);font-size:13px;margin-top:8px}
+.hint{display:inline-block;background:var(--neuBg);color:var(--neuT);border-radius:8px;padding:3px 8px;font-size:12px;margin-top:6px}
+/* tables */
+.tw{overflow:auto;margin-top:8px;border:1px solid var(--bd);border-radius:12px;max-height:70vh}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap;vertical-align:top}
+th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut);z-index:1}th.l,td.l{text-align:left}td .sub{display:block;font-size:11.5px;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--grid);width:90px;vertical-align:middle;margin-right:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.cwrap{position:relative;height:230px}.legend{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px;font-size:12.5px;color:var(--mut)}.legend span{display:inline-flex;gap:6px;align-items:center}.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.how{font-size:13px;color:var(--mut)}.how b{color:var(--ink)}
+.skel{height:90px;border-radius:14px;background:linear-gradient(90deg,var(--neuBg),var(--card),var(--neuBg));background-size:200% 100%;animation:sk 1.2s infinite;margin-top:14px}@keyframes sk{to{background-position:-200% 0}}
+.spin{width:30px;height:30px;border:3px solid var(--bd);border-top-color:var(--p2);border-radius:50%;animation:rot .8s linear infinite;margin:20px auto}@keyframes rot{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;display:none;max-width:90%}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty .big{font-size:34px}
+</style>
+</head>
+<body>
+<div id="login"><div class="lg"><h1>Outbound Control</h1><p>Dashboard akurasi barang keluar sparepart</p><div id="lgBody"></div></div></div>
+<div id="main" hidden>
+  <header class="top"><div><h1>📊 Dashboard Akurasi Barang Keluar</h1><small id="hUser">–</small></div><div class="sp"></div><button class="btn sm" onclick="load(true)">↻ Muat ulang</button><button class="btn sm" onclick="logout()">Keluar</button></header>
+  <div class="wrap" id="app"></div>
+</div>
+<div id="toast"></div>
+<script>
+/* ===================== konfigurasi ===================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzk6jwK9vKtM9dXMvg7IQVzlPRjIXacq8PFwWVifyO-qyzeobW8x1Kj09bpAon5gxB7Hg/exec';   // URL web app Apps Script (.../exec), sama dengan yang dipakai scanner
+const API = () => window.OC_API || API_URL, SESSION_KEY = 'od_sess', TARGET = 0.98;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pc = (x, d = 1) => x == null ? '–' : fmt(x * 100, d) + '%';
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+const addD = (x, n) => { const p = x.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], DOW = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const dShort = d => { const p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }, dDow = d => DOW[new Date(d + 'T00:00:00Z').getUTCDay()];
+function toast(t, ms = 2600) { const m = $('toast'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', ms); }
+
+/* ===================== status ===================== */
+/* Setiap status = warna + ikon + label (tidak pernah warna saja) */
+const ST = {
+  OK: { l: 'Sesuai', i: '✔', c: 'good', w: 0 },
+  NODMS: { l: 'Tidak ada di DMS', i: '✖', c: 'crit', w: 3, h: 'Barang di-scan keluar, tetapi tidak ada outbound DMS-nya.', a: 'Cek ke SA: apakah outbound DMS belum / lupa dibuat? Bila SA memang tidak membuat dokumen, ini <b>barang keluar tanpa dokumen</b> (fisik minus di sistem).' },
+  NOSCAN: { l: 'Tidak di-scan', i: '⚠', c: 'warn', w: 2, h: 'Ada outbound di DMS, tetapi Part Staff tidak men-scan barangnya.', a: 'Tanyakan ke Part Staff: kalau barang <b>memang keluar</b> berarti lupa scan. Kalau barang <b>masih ada di rak</b>, berarti DMS tercatat keluar padahal fisik tidak keluar (fisik lebih).' },
+  LESS: { l: 'Scan kurang', i: '▼', c: 'ser', w: 2, h: 'Qty yang di-scan lebih kecil dari outbound DMS.', a: 'Cek fisik: sebagian barang belum di-scan, atau SA mengisi qty DMS terlalu besar.' },
+  MORE: { l: 'Scan lebih', i: '▲', c: 'ser', w: 2, h: 'Qty yang di-scan lebih besar dari outbound DMS.', a: 'Cek: ada scan ganda, salah ketik qty, atau outbound DMS kurang dari barang yang benar-benar keluar.' },
+  WAIT: { l: 'Menunggu DMS', i: '⏳', c: 'neu', w: 0, h: 'Outbound DMS tanggal ini belum diupload.', a: '' }
+};
+const COL = { good: 'var(--good)', warn: 'var(--warn)', ser: 'var(--ser)', crit: 'var(--crit)', neu: 'var(--neu)' };
+const chip = k => { const s = ST[k]; return '<span class="chip c-' + s.c + '"><span aria-hidden="true">' + s.i + '</span>' + s.l + '</span>'; };
+const band = a => a == null ? 'neu' : a >= TARGET ? 'good' : a >= .9 ? 'warn' : 'crit';
+const BI = { good: '✔', warn: '⚠', crit: '✖', neu: '⏳' }, BL = { good: 'Akurat', warn: 'Perlu perhatian', crit: 'Tidak akurat', neu: 'Belum dinilai' };
+
+/* ===================== state & API ===================== */
+let S = { token: '', me: null, boot0: null }, D = { cab: '', from: '', to: '', today: '', data: null, wide: null, f: 'ISSUE', q: '', date: '', all: false, loading: false, req: 0 }, CH = { a: null, b: null };
+async function api(fn, a, o) {
+  o = o || {}; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), o.timeout || 30000);
+  try {
+    let r; try { r = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, a: a || {}, t: S.token || '' }), signal: ctl.signal }); }
+    catch (e) { const er = new Error(e.name === 'AbortError' ? 'Server terlalu lama menjawab' : 'Tidak ada koneksi ke server'); er.net = true; throw er; }
+    let j; try { j = JSON.parse(await r.text()); } catch (e) { const er = new Error('Respons server tidak valid'); er.net = true; throw er; }
+    if (j && j.code === 'SESSION' && fn !== 'login') sessionEnded(j.msg); return j;
+  } finally { clearTimeout(to); }
+}
+function sessionEnded(msg) { if (!S.token) return; S.token = ''; LS.del(SESSION_KEY); $('main').hidden = true; $('login').hidden = false; showLogin(msg || 'Sesi berakhir. Silakan masuk lagi.'); }
+
+/* ===================== login ===================== */
+async function initLogin() {
+  $('lgBody').innerHTML = '<div class="spin"></div>';
+  if (!window.OC_API && /PASTE_API_URL/.test(API_URL)) { $('lgBody').innerHTML = '<div class="err">URL web app belum diisi. Isi file config.js dengan URL /exec dari Apps Script.</div>'; return; }
+  try { let r = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); r = await r.json(); if (!r.ok) throw 0; S.boot0 = r; showLogin(); }
+  catch (e) { $('lgBody').innerHTML = '<div class="err">Tidak bisa menghubungi server.</div><button class="btn p big" onclick="initLogin()">Coba lagi</button>'; }
+}
+function showLogin(msg) {
+  const b = S.boot0; if (!b) { initLogin(); return; } const last = LS.get('od_last', {}), cabs = b.cabs.filter(c => b.staff.some(s => s.cabs.includes(c.code) || s.cabs.includes('*'))), c0 = cabs.some(c => c.code === last.cab) ? last.cab : (cabs[0] || {}).code;
+  $('lgBody').innerHTML = (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
+    '<label class="fld">Dealer<select id="lgCab" onchange="fillStaff()">' + cabs.map(c => '<option value="' + esc(c.code) + '" ' + (c.code === c0 ? 'selected' : '') + '>' + esc(c.name ? c.name + ' (' + c.code + ')' : 'Cabang ' + c.code) + '</option>').join('') + '</select></label>' +
+    '<label class="fld">Nama<select id="lgId"></select></label><label class="fld">PIN (6 digit)<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" onkeydown="if(event.key===\'Enter\')doLogin()"></label>' +
+    '<div class="err" id="lgErr"></div><button class="btn p big" id="lgBtn" onclick="doLogin()">Masuk</button>';
+  fillStaff(last.id);
+}
+function fillStaff(sel) { const cab = $('lgCab').value, l = S.boot0.staff.filter(s => s.cabs.includes(cab) || s.cabs.includes('*')); $('lgId').innerHTML = l.map(s => '<option value="' + esc(s.id) + '" ' + (s.id === sel ? 'selected' : '') + '>' + esc(s.name) + ' · ' + esc(s.role) + '</option>').join('') || '<option value="">(belum ada staf)</option>'; }
+async function doLogin() {
+  const id = $('lgId').value, cab = $('lgCab').value, pin = $('pin').value.trim(), er = $('lgErr'); er.textContent = '';
+  if (!id) { er.textContent = 'Pilih nama.'; return; } if (!/^\d{6}$/.test(pin)) { er.textContent = 'PIN harus 6 digit angka.'; return; }
+  $('lgBtn').disabled = true; $('lgBtn').textContent = 'Memeriksa…';
+  try {
+    const r = await api('login', { id, pin, cab }); if (!r.ok) { er.textContent = r.msg; $('pin').value = ''; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; return; }
+    S.token = r.token; S.me = r.me; D.cab = r.cab; D.cabName = r.cabName; LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, at: Date.now(), ttl: r.ttl }); LS.set('od_last', { id, cab }); enter();
+  } catch (e) { er.textContent = e.message; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; }
+}
+async function resume() { const s = LS.get(SESSION_KEY, null); if (s && s.token && Date.now() - s.at < (s.ttl || 21600) * 1000 - 60000) { S.token = s.token; S.me = s.me; D.cab = s.cab; D.cabName = s.cabName; try { const b = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); S.boot0 = await b.json(); } catch (e) { } enter(); return; } initLogin(); }
+async function logout() { try { await api('logout', {}, { timeout: 6000 }); } catch (e) { } S.token = ''; LS.del(SESSION_KEY); destroyCharts(); $('main').hidden = true; $('login').hidden = false; S.boot0 ? showLogin() : initLogin(); }
+function cabLabel(c) { const f = S.boot0 && S.boot0.cabs.find(x => x.code === c); return f && f.name ? f.name + ' (' + c + ')' : 'Cabang ' + c; }
+function myCabs() { return S.me.cabs.includes('*') ? (S.boot0 ? S.boot0.cabs.map(c => c.code) : [D.cab]) : S.me.cabs; }
+const canEdit = () => S.me.role !== 'Part Staff';
+
+async function enter() {
+  $('login').hidden = true; $('main').hidden = false; $('hUser').textContent = S.me.name + ' · ' + S.me.role;
+  D.today = (S.boot0 && S.boot0.today) || new Date().toISOString().slice(0, 10); D.to = D.today; D.from = addD(D.today, -6); D.preset = 7; D.f = 'ISSUE'; D.date = ''; D.q = ''; D.all = false;
+  load();
+}
+
+/* ===================== data ===================== */
+async function load(force) {
+  const id = ++D.req; D.loading = true; if (!D.data || force) $('app').innerHTML = skeleton(); else shell();
+  try {
+    const fromW = D.from > addD(D.to, -13) ? addD(D.to, -13) : D.from;
+    const [r, w] = await Promise.all([api('rekon', { cab: D.cab, from: D.from, to: D.to }, { timeout: 60000 }), fromW === D.from ? null : api('rekon', { cab: D.cab, from: fromW, to: D.to }, { timeout: 60000 })]);
+    if (id !== D.req) return;
+    if (!r.ok) { $('app').innerHTML = shellHtml() + '<div class="verdict v-crit"><div class="vi">✖</div><div><h2>Data tidak bisa dimuat</h2><p>' + esc(r.msg) + '</p></div></div>'; return; }
+    D.data = r; D.wide = w && w.ok ? w : r; D.loading = false; if (D.date && (D.date < D.from || D.date > D.to)) D.date = ''; render();
+  } catch (e) { if (id === D.req) $('app').innerHTML = shellHtml() + '<div class="verdict v-crit"><div class="vi">✖</div><div><h2>Tidak ada koneksi</h2><p>' + esc(e.message) + '. Data terakhir tidak ditampilkan agar tidak menyesatkan.</p><div class="vb"><button class="btn" onclick="load(true)">Coba lagi</button></div></div></div>'; }
+}
+const skeleton = () => shellHtml() + '<div class="skel"></div><div class="skel" style="height:220px"></div><div class="skel"></div>';
+function shell() { const el = $('ctlbar'); if (el) el.outerHTML = ctlHtml(); }
+function shellHtml() { return ctlHtml(); }
+function ctlHtml() {
+  const cabs = myCabs(), admin = S.me.cabs.includes('*'), P = D.preset;
+  return '<div class="card" id="ctlbar" style="margin-top:0"><div class="ctl" style="margin-top:0"><div><label>Dealer</label><select onchange="D.cab=this.value;D.date=\'\';load(true)" ' + (cabs.length < 2 && !admin ? 'disabled' : '') + '>' + (admin ? '<option value="ALL" ' + (D.cab === 'ALL' ? 'selected' : '') + '>Semua dealer</option>' : '') + cabs.map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('') + '</select></div>' +
+    '<div><label>Periode</label><div class="seg">' + [[1, 'Hari ini'], [2, 'Kemarin'], [7, '7 hari'], [30, '30 hari']].map(x => '<button class="' + (P === x[0] ? 'on' : '') + '" onclick="preset(' + x[0] + ')">' + x[1] + '</button>').join('') + '</div></div>' +
+    '<div><label>Dari</label><input type="date" value="' + D.from + '" max="' + D.today + '" onchange="D.from=this.value;if(D.to<D.from)D.to=D.from;D.preset=0;D.date=\'\';load(true)"></div><div><label>Sampai</label><input type="date" value="' + D.to + '" max="' + D.today + '" onchange="D.to=this.value;if(D.from>D.to)D.from=D.to;D.preset=0;D.date=\'\';load(true)"></div></div></div>';
+}
+function preset(n) { D.preset = n; D.date = ''; if (n === 1) { D.from = D.to = D.today; } else if (n === 2) { D.from = D.to = addD(D.today, -1); } else { D.to = D.today; D.from = addD(D.today, -(n - 1)); } load(true); }
+
+/* ===================== turunan ===================== */
+function issuesOf(rows) { return rows.filter(x => x.st !== 'OK' && x.st !== 'WAIT'); }
+function sev(x) { return ST[x.st].w * 1000 + Math.abs(x.s - x.o) * 10 + (x.res ? 0 : 5); }
+function sums(d) {
+  const r = d.rows, c = k => r.filter(x => x.st === k), pcs = (l, f) => l.reduce((a, x) => a + f(x), 0);
+  const ns = c('NOSCAN'), nd = c('NODMS'), ls = c('LESS'), mr = c('MORE');
+  return { ns, nd, ls, mr, nsPcs: pcs(ns, x => x.o), ndPcs: pcs(nd, x => x.s), qty: ls.length + mr.length, qtyPcs: pcs(ls.concat(mr), x => Math.abs(x.s - x.o)), issues: ns.length + nd.length + ls.length + mr.length, wait: c('WAIT').length };
+}
+
+/* ===================== render ===================== */
+function destroyCharts() { ['a', 'b'].forEach(k => { if (CH[k]) { CH[k].destroy(); CH[k] = null; } }); }
+function render() {
+  const d = D.data, t = d.total, X = sums(d), A = $('app'); destroyCharts();
+  const waitDays = d.days.filter(x => x.wait > 0).map(x => x.d), single = d.from === d.to;
+  /* ---- vonis ---- */
+  let vc, vi, vh, vp, vb = '';
+  if (!t.rows) { vc = 'neu'; vi = '📭'; vh = 'Belum ada data pada periode ini'; vp = 'Belum ada scan dan belum ada outbound DMS yang diupload untuk ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to)) + '.'; }
+  else if (!X.issues && X.wait) { vc = 'neu'; vi = '⏳'; vh = 'Belum bisa dinilai: outbound DMS belum diupload'; vp = X.wait + ' part sudah di-scan, tetapi outbound DMS untuk tanggal ' + waitDays.map(dShort).join(', ') + ' belum diupload. Akurasi baru bisa dihitung setelah upload akhir shift.'; }
+  else if (!X.issues) { vc = 'good'; vi = '✅'; vh = 'Akurat — semua barang keluar tercatat dengan benar'; vp = fmt(t.ok) + ' baris part sesuai antara scan Part Staff dan outbound DMS' + (single ? '' : ' selama periode ini') + '. Tidak ada temuan.'; }
+  else {
+    vc = t.acc != null && t.acc < .9 ? 'crit' : 'warn'; vi = vc === 'crit' ? '🚨' : '⚠️'; vh = 'Ditemukan ' + X.issues + ' temuan yang perlu ditindaklanjuti';
+    const parts = []; if (X.nd.length) parts.push('<b>' + fmt(X.ndPcs) + ' pcs</b> di-scan keluar tanpa outbound DMS (' + X.nd.length + ' part)'); if (X.ns.length) parts.push('<b>' + fmt(X.nsPcs) + ' pcs</b> outbound DMS tidak di-scan (' + X.ns.length + ' part)'); if (X.qty) parts.push('<b>' + X.qty + ' part</b> beda qty (' + fmt(X.qtyPcs) + ' pcs)');
+    vp = parts.join(' · ') + '.' + (t.unres ? ' <b>' + t.unres + '</b> temuan belum diberi keterangan.' : ' Semua temuan sudah diberi keterangan.') + (X.wait ? ' (' + X.wait + ' part masih menunggu upload DMS.)' : '');
+    vb = '<button class="btn" onclick="go(\'finds\')">Lihat temuan ↓</button>' + (t.unres && canEdit() ? '<button class="btn" onclick="D.f=\'UNRES\';D.date=\'\';render();go(\'detail\')">Yang belum ada keterangan (' + t.unres + ')</button>' : '');
+  }
+  const upTxt = Object.keys(d.up).length ? Object.keys(d.up).map(c => esc(cabLabel(c)) + ': <b>' + esc(d.up[c].at.slice(0, 16)) + '</b>').join(' · ') : 'belum pernah ada upload';
+  /* ---- gauge ---- */
+  const acc = t.acc, bnd = band(acc), R = 54, C = 2 * Math.PI * R, off = acc == null ? C : C * (1 - Math.max(0, Math.min(1, acc)));
+  const gauge = '<div class="card gauge" style="margin-top:0"><svg viewBox="0 0 140 140" role="img" aria-label="Akurasi ' + pc(acc) + '"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--grid)" stroke-width="13"/><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + COL[bnd] + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 70 70)"/><text x="70" y="70" text-anchor="middle" font-size="27" font-weight="800" fill="var(--ink)">' + (acc == null ? '–' : fmt(acc * 100, 1) + '%') + '</text><text x="70" y="90" text-anchor="middle" font-size="10" fill="var(--mut)">akurasi baris</text></svg><div class="gl"><span class="chip c-' + bnd + '">' + BI[bnd] + ' ' + BL[bnd] + '</span></div><div class="gs">Target ≥ ' + fmt(TARGET * 100) + '% · ' + fmt(t.ok) + ' dari ' + fmt(t.rows) + ' baris sesuai</div></div>';
+  const kp = (cls, ic, k, v, u, s, f) => '<button class="kpi ' + cls + '" onclick="D.f=\'' + f + '\';D.date=\'\';render();go(\'detail\')"><div class="k"><span aria-hidden="true">' + ic + '</span>' + k + '</div><div class="v">' + v + ' <span class="u">' + u + '</span></div><div class="s">' + s + '</div></button>';
+  const kpis = '<div class="kpis">' +
+    kp(band(t.cov), '🎯', 'Cakupan scan', pc(t.cov), '', fmt(t.matched) + ' dari ' + fmt(t.dms) + ' pcs outbound DMS ter-scan', 'ALL') +
+    kp(X.ns.length ? 'warn' : 'good', '⚠', 'Tidak di-scan', fmt(X.nsPcs), 'pcs', X.ns.length ? X.ns.length + ' part ada di DMS, tidak ada scan' : 'Tidak ada', 'NOSCAN') +
+    kp(X.nd.length ? 'crit' : 'good', '✖', 'Tidak ada di DMS', fmt(X.ndPcs), 'pcs', X.nd.length ? X.nd.length + ' part di-scan, tidak ada outbound' : 'Tidak ada', 'NODMS') +
+    kp(X.qty ? 'ser' : 'good', '▲▼', 'Selisih qty', fmt(X.qtyPcs), 'pcs', X.qty ? X.ls.length + ' scan kurang · ' + X.mr.length + ' scan lebih' : 'Tidak ada', 'QTY') +
+    kp(t.unres ? 'crit' : 'good', '📝', 'Belum ditinjau', fmt(t.unres), 'temuan', t.unres ? 'belum ada keterangan SM' : 'semua sudah diberi keterangan', 'UNRES') + '</div>';
+  /* ---- kalender ---- */
+  const cal = '<div class="card"><h2>Akurasi per hari <span class="sub">klik tanggal untuk memfilter temuan</span></h2><div class="cal">' + d.days.map(x => { const b = x.wait && x.acc == null ? 'neu' : band(x.acc); return '<button class="day ' + b + (D.date === x.d ? ' on' : '') + '" onclick="D.date=D.date===\'' + x.d + '\'?\'\':\'' + x.d + '\';render()" aria-label="' + x.d + ' ' + BL[b] + '"><b>' + dDow(x.d) + '</b><b>' + dShort(x.d) + '</b><span class="ic">' + BI[b] + '</span><span class="pc">' + (x.acc == null ? '–' : fmt(x.acc * 100, 0) + '%') + '</span><small>' + (x.rows - x.ok - x.wait) + ' temuan</small></button>'; }).join('') + '</div><div class="legend"><span><b>✔</b> ≥ ' + fmt(TARGET * 100) + '% akurat</span><span><b>⚠</b> 90–98% perlu perhatian</span><span><b>✖</b> &lt; 90% tidak akurat</span><span><b>⏳</b> menunggu upload DMS</span></div></div>';
+  /* ---- temuan prioritas ---- */
+  let fl = issuesOf(d.rows); if (D.date) fl = fl.filter(x => x.d === D.date); fl.sort((a, b) => sev(b) - sev(a));
+  const topN = D.all ? fl.length : 6;
+  const finds = '<div class="card" id="finds"><h2>Temuan prioritas <span class="sub">' + (D.date ? 'tanggal ' + dShort(D.date) + ' · ' : '') + fl.length + ' temuan, diurutkan dari yang paling berisiko</span></h2>' + (D.date ? '<button class="btn sm" onclick="D.date=\'\';render()">✕ Hapus filter tanggal</button>' : '') +
+    (fl.length ? fl.slice(0, topN).map(findCard).join('') + (fl.length > topN ? '<div style="text-align:center;margin-top:12px"><button class="btn" onclick="D.all=true;render();go(\'finds\')">Tampilkan semua ' + fl.length + ' temuan</button></div>' : '') : '<div class="empty"><div class="big">🎉</div><b>Tidak ada temuan' + (D.date ? ' pada tanggal ini' : '') + '</b><div>Scan Part Staff cocok dengan outbound DMS.</div></div>') + '</div>';
+  /* ---- tren ---- */
+  const trend = '<div class="grid2"><div class="card"><h2>Tren akurasi 14 hari</h2><div class="lead">Garis putus-putus = target ' + fmt(TARGET * 100) + '%. Hari tanpa outbound DMS tidak digambar.</div><div class="cwrap"><canvas id="chA" role="img" aria-label="Tren akurasi harian"></canvas></div></div>' +
+    '<div class="card"><h2>Jenis temuan per hari</h2><div class="legend"><span><i class="sw" style="background:var(--crit)"></i>✖ Tidak ada di DMS</span><span><i class="sw" style="background:var(--warn)"></i>⚠ Tidak di-scan</span><span><i class="sw" style="background:var(--ser)"></i>▲▼ Selisih qty</span></div><div class="cwrap"><canvas id="chB" role="img" aria-label="Jumlah temuan per hari per jenis"></canvas></div></div></div>';
+  /* ---- tim ---- */
+  const multi = d.cabs.length > 1, bar = (v, c) => '<span class="bar"><i style="width:' + Math.round((v == null ? 0 : v) * 100) + '%;background:' + COL[c] + '"></i></span>';
+  const staffT = '<div class="card"><h2>Part Staff <span class="sub">ketepatan scan</span></h2><div class="lead">Dihitung dari pcs yang di-scan dan sudah bisa dinilai. “Perlu dicek” = pcs yang di-scan tapi tidak cocok dengan DMS.</div><div class="tw"><table><thead><tr><th class="l">Staf</th>' + (multi ? '<th class="l">Dealer</th>' : '') + '<th>Scan</th><th>Pcs</th><th class="l">Ketepatan</th><th>Perlu dicek</th><th>Dibatalkan</th></tr></thead><tbody>' +
+    (d.staff.length ? d.staff.map(s => { const den = s.pcs - s.wait, a = den > 0 ? s.ok / den : null, b = band(a); return '<tr><td class="l"><b>' + esc(s.name) + '</b><span class="sub">' + esc(s.first) + (s.last && s.last !== s.first ? '–' + esc(s.last) : '') + '</span></td>' + (multi ? '<td class="l">' + esc(s.cab) + '</td>' : '') + '<td>' + s.scans + '</td><td>' + fmt(s.pcs) + '</td><td class="l">' + bar(a, b) + '<b>' + pc(a, 0) + '</b> <span class="chip c-' + b + '">' + BI[b] + '</span></td><td>' + (s.check ? '<b style="color:var(--critT)">' + fmt(s.check) + '</b>' : '0') + '</td><td>' + s.voids + '</td></tr>'; }).join('') : '<tr><td class="l" colspan="7"><div class="empty">Belum ada scan.</div></td></tr>') + '</tbody></table></div></div>';
+  const saT = '<div class="card"><h2>Pembuat outbound DMS (SA) <span class="sub">kelengkapan scan</span></h2><div class="lead">Dari outbound yang dibuat SA, berapa persen yang barangnya ter-scan Part Staff.</div><div class="tw"><table><thead><tr><th class="l">SA</th>' + (multi ? '<th class="l">Dealer</th>' : '') + '<th>Baris DMS</th><th>Pcs</th><th class="l">Ter-scan sesuai</th><th>Belum ter-scan</th></tr></thead><tbody>' +
+    (d.sa.length ? d.sa.map(s => { const a = s.lines ? s.ok / s.lines : null, b = band(a); return '<tr><td class="l"><b>' + esc(s.name) + '</b></td>' + (multi ? '<td class="l">' + esc(s.cab) + '</td>' : '') + '<td>' + s.lines + '</td><td>' + fmt(s.pcs) + '</td><td class="l">' + bar(a, b) + '<b>' + pc(a, 0) + '</b> <span class="chip c-' + b + '">' + BI[b] + '</span></td><td>' + (s.miss ? '<b style="color:var(--critT)">' + s.miss + '</b>' : '0') + '</td></tr>'; }).join('') : '<tr><td class="l" colspan="6"><div class="empty">Belum ada data outbound.</div></td></tr>') + '</tbody></table></div><div class="lead" style="margin:8px 0 0">Nama SA dibaca dari kolom pembuat pada file outbound bila ada. File DMS saat ini tidak memuatnya, sehingga baris ini bisa kosong.</div></div>';
+  const cabT = multi ? '<div class="card"><h2>Perbandingan dealer</h2><div class="tw"><table><thead><tr><th class="l">Dealer</th><th class="l">Akurasi</th><th>Cakupan scan</th><th>Tidak di-scan</th><th>Tidak ada di DMS</th><th>Selisih qty</th><th>Menunggu DMS</th><th class="l">Upload terakhir</th></tr></thead><tbody>' +
+    d.cabs.slice().sort((a, b) => (a.acc == null) - (b.acc == null) || a.acc - b.acc).map(c => { const b = band(c.acc); return '<tr><td class="l"><b>' + esc(cabLabel(c.cab)) + '</b></td><td class="l">' + bar(c.acc, b) + '<b>' + pc(c.acc, 1) + '</b> <span class="chip c-' + b + '">' + BI[b] + '</span></td><td>' + pc(c.cov, 1) + '</td><td>' + c.st.NOSCAN + '</td><td>' + c.st.NODMS + '</td><td>' + (c.st.LESS + c.st.MORE) + '</td><td>' + c.wait + '</td><td class="l">' + (c.up ? esc(c.up.at.slice(0, 16)) : '<span class="chip c-warn">⚠ belum upload</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' : '';
+  /* ---- detail ---- */
+  const detail = '<div class="card" id="detail"><h2>Detail per part <span class="sub" id="dtCount"></span><span class="sp"></span><button class="btn sm" onclick="exportXls()">⬇ Export Excel</button></h2><div class="ctl"><div style="flex:1;min-width:180px"><label>Cari part / nama / no. dokumen</label><input style="width:100%" value="' + esc(D.q) + '" oninput="D.q=this.value;detailTable()" placeholder="cari…"></div></div><div class="seg" id="dtSeg" style="margin-top:10px"></div><div class="tw" id="dtTbl"></div>' +
+    '<div class="how" style="margin-top:12px"><b>Cara membaca:</b> data dibandingkan per dealer + tanggal + Part No. (qty dijumlah). <b>✔ Sesuai</b> = scan sama dengan outbound DMS. <b>⚠ Tidak di-scan</b> = ada di DMS, tidak ada scan. <b>✖ Tidak ada di DMS</b> = di-scan keluar, tidak ada outbound. <b>▼▲ Selisih qty</b> = jumlah berbeda. <b>⏳ Menunggu DMS</b> = outbound tanggal itu belum diupload, jadi belum dinilai. Jenis yang dibandingkan: transfer (PTO), penjualan counter (PSO), dan work order (RO).</div></div>';
+  A.innerHTML = ctlHtml() + '<div class="verdict v-' + vc + '" role="status"><div class="vi" aria-hidden="true">' + vi + '</div><div><h2>' + vh + '</h2><p>' + vp + '</p>' + (vb ? '<div class="vb">' + vb + '</div>' : '') + '<p style="font-size:12.5px;opacity:.85;margin-top:8px">Periode ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to)) + ' · upload DMS terakhir: ' + upTxt + '</p></div></div>' +
+    '<div class="hero">' + gauge + kpis + '</div>' + cal + finds + trend + staffT + saT + cabT + detail;
+  charts(); detailTable();
+}
+function go(id) { const e = $(id); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+function findCard(x) {
+  const s = ST[x.st], diff = x.s - x.o, docs = x.docs.length ? 'Dokumen DMS: ' + esc(x.docs.join(', ')) : '', mgr = canEdit();
+  return '<div class="find ' + s.c + '"><div class="fh">' + chip(x.st) + '<span class="fp">' + esc(x.p) + '</span><span class="fn">' + esc(x.n) + '</span><span class="sp"></span><span class="fn">' + dDow(x.d) + ', ' + dShort(x.d) + (D.cab === 'ALL' ? ' · ' + esc(x.cab) : '') + '</span></div>' +
+    '<div class="fq"><div>DI-SCAN<b>' + fmt(x.s) + '</b></div><div>OUTBOUND DMS<b>' + fmt(x.o) + '</b></div><div>SELISIH<b style="color:var(--' + (s.c === 'crit' ? 'critT' : s.c === 'warn' ? 'warnT' : 'serT') + ')">' + (diff > 0 ? '+' : '') + fmt(diff) + '</b></div></div>' +
+    '<div class="fx"><b>' + s.h + '</b></div>' + (x.x ? '<span class="hint">🔎 ' + esc(x.x) + '</span>' : '') +
+    '<div class="fa"><b>Langkah:</b> ' + s.a + '</div><div class="fm">' + (x.staff.length ? 'Part Staff: ' + esc(x.staff.join(', ')) + ' · ' : '') + (x.by.length ? 'SA: ' + esc(x.by.join(', ')) + ' · ' : '') + docs + '</div>' +
+    (mgr ? resUi(x) : (x.res ? '<div class="fm">Keterangan SM: <b>' + esc(D.data.resCodes[x.res.code]) + '</b>' + (x.res.note ? ' — ' + esc(x.res.note) : '') + '</div>' : '')) + '</div>';
+}
+function resUi(x) {
+  const i = D.data.rows.indexOf(x), o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (x.res && x.res.code === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
+  return '<div><select id="rs' + i + '" onchange="resSave(' + i + ')">' + o + '</select> <input id="rn' + i + '" placeholder="catatan (wajib bila “Lainnya”)" value="' + esc(x.res ? x.res.note : '') + '" onchange="resSave(' + i + ',true)" style="min-width:200px">' + (x.res ? ' <span class="fm">✔ oleh ' + esc(x.res.by) + ' · ' + esc(x.res.at.slice(5, 16)) + '</span>' : ' <span class="chip c-crit">belum ada keterangan</span>') + '</div>';
+}
+async function resSave(i, fromNote) {
+  const x = D.data.rows[i], code = $('rs' + i).value, note = ($('rn' + i) || { value: '' }).value.trim(); if (fromNote && !code) return;
+  try { const r = await api('resolve', { cab: x.cab, date: x.d, part: x.p, code, note }); if (!r.ok) { toast(r.msg); $('rs' + i).value = x.res ? x.res.code : ''; return; } x.res = r.res; D.data.total.unres = D.data.rows.filter(y => y.st !== 'OK' && y.st !== 'WAIT' && !y.res).length; toast(code ? 'Keterangan tersimpan' : 'Keterangan dihapus'); render(); } catch (e) { toast(e.message); }
+}
+
+/* ===================== tabel detail ===================== */
+function dtFiltered() {
+  const d = D.data; let l = d.rows; const f = D.f, q = D.q.trim().toLowerCase();
+  if (f === 'ISSUE') l = issuesOf(l); else if (f === 'QTY') l = l.filter(x => x.st === 'LESS' || x.st === 'MORE'); else if (f === 'UNRES') l = issuesOf(l).filter(x => !x.res); else if (f !== 'ALL') l = l.filter(x => x.st === f);
+  if (D.date) l = l.filter(x => x.d === D.date); if (q) l = l.filter(x => (x.p + ' ' + x.n + ' ' + x.docs.join(' ') + ' ' + x.by.join(' ')).toLowerCase().includes(q));
+  return l.slice().sort((a, b) => sev(b) - sev(a) || (a.d < b.d ? 1 : -1));
+}
+function detailTable() {
+  const d = D.data, c = k => d.rows.filter(x => x.st === k).length, multiD = d.from !== d.to, multiC = d.cabs.length > 1;
+  const segs = [['ISSUE', 'Bermasalah (' + issuesOf(d.rows).length + ')'], ['NOSCAN', '⚠ Tidak di-scan (' + c('NOSCAN') + ')'], ['NODMS', '✖ Tidak ada di DMS (' + c('NODMS') + ')'], ['QTY', '▲▼ Selisih qty (' + (c('LESS') + c('MORE')) + ')'], ['UNRES', 'Belum ditinjau (' + d.total.unres + ')'], ['WAIT', '⏳ Menunggu (' + c('WAIT') + ')'], ['OK', '✔ Sesuai (' + c('OK') + ')'], ['ALL', 'Semua (' + d.rows.length + ')']];
+  $('dtSeg').innerHTML = segs.map(s => '<button class="' + (D.f === s[0] ? 'on' : '') + '" onclick="D.f=\'' + s[0] + '\';detailTable()">' + s[1] + '</button>').join('') + (D.date ? '<button onclick="D.date=\'\';render()">📅 ' + dShort(D.date) + ' ✕</button>' : '');
+  const l = dtFiltered(); $('dtCount').textContent = l.length + ' baris';
+  $('dtTbl').innerHTML = '<table><thead><tr>' + (multiD ? '<th class="l">Tanggal</th>' : '') + (multiC ? '<th class="l">Dealer</th>' : '') + '<th class="l">Part No.</th><th class="l">Nama part</th><th>Scan</th><th>DMS</th><th>Selisih</th><th class="l">Status</th><th class="l">Penjelasan</th><th class="l">Staf scan</th>' + (canEdit() ? '<th class="l">Keterangan SM</th>' : '') + '</tr></thead><tbody>' +
+    (l.length ? l.slice(0, 500).map(x => { const i = d.rows.indexOf(x), df = x.s - x.o; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (df === 0 ? 'goodT' : 'critT') + ')">' + (df > 0 ? '+' : '') + fmt(df) + '</b></td><td class="l">' + chip(x.st) + '</td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canEdit() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>') + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table>' + (l.length > 500 ? '<div class="lead" style="padding:8px">500 baris teratas ditampilkan; Export Excel memuat semuanya.</div>' : '');
+}
+function editRes(i) { D.date = D.data.rows[i].d; D.f = 'ISSUE'; D.q = D.data.rows[i].p; render(); go('finds'); }
+
+/* ===================== grafik ===================== */
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function charts() {
+  if (!window.Chart) return; const w = D.wide, tr = w.trend, days = w.days, ink = css('--mut'), grid = css('--grid'), lab = tr.map(x => dShort(x.d));
+  Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; Chart.defaults.color = ink;
+  const tt = { backgroundColor: css('--card'), titleColor: css('--ink'), bodyColor: css('--ink'), borderColor: css('--bd'), borderWidth: 1, padding: 10 };
+  CH.a = new Chart($('chA'), { type: 'line', data: { labels: lab, datasets: [{ label: 'Akurasi (%)', data: tr.map(x => x.acc == null ? null : +(x.acc * 100).toFixed(1)), borderColor: css('--s1'), backgroundColor: css('--s1'), borderWidth: 2, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: css('--s1'), pointBorderColor: css('--card'), pointBorderWidth: 2, tension: .25, spanGaps: false }, { label: 'Target', data: tr.map(() => TARGET * 100), borderColor: css('--mut'), borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, pointHitRadius: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: Object.assign({ callbacks: { label: c => c.datasetIndex ? 'Target ' + fmt(TARGET * 100) + '%' : (c.parsed.y == null ? 'Belum ada DMS' : 'Akurasi ' + fmt(c.parsed.y, 1) + '%') } }, tt) }, scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } }, y: { min: Math.min(80, Math.floor(Math.min.apply(null, tr.filter(x => x.acc != null).map(x => x.acc * 100).concat([100])) / 5) * 5), max: 100, grid: { color: grid }, ticks: { callback: v => v + '%' } } } } });
+  const m = {}; days.forEach(x => m[x.d] = x); const g = k => tr.map(x => (m[x.d] ? (k === 'QTY' ? m[x.d].st.LESS + m[x.d].st.MORE : m[x.d].st[k]) : 0));
+  const ds = (l, k, c) => ({ label: l, data: g(k), backgroundColor: css(c), borderColor: css('--card'), borderWidth: 2, borderRadius: 4, borderSkipped: false });
+  CH.b = new Chart($('chB'), { type: 'bar', data: { labels: lab, datasets: [ds('✖ Tidak ada di DMS', 'NODMS', '--crit'), ds('⚠ Tidak di-scan', 'NOSCAN', '--warn'), ds('▲▼ Selisih qty', 'QTY', '--ser')] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: Object.assign({ callbacks: { label: c => c.dataset.label + ': ' + c.parsed.y + ' part' } }, tt) }, scales: { x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } }, y: { stacked: true, beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } } } });
+}
+window.matchMedia && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (D.data && S.token) { destroyCharts(); charts(); } });
+
+/* ===================== export ===================== */
+function exportXls() {
+  const d = D.data;
+  const A = [['Tanggal', 'Dealer', 'Part No.', 'Nama part', 'Qty scan', 'Qty DMS', 'Selisih (scan - DMS)', 'Status', 'Penjelasan', 'Petunjuk beda hari', 'Staf scan', 'No. dokumen DMS', 'Pembuat DMS', 'Keterangan SM', 'Catatan SM', 'Oleh', 'Pada']].concat(d.rows.map(x => [x.d, x.cab, x.p, x.n, x.s, x.o, x.s - x.o, ST[x.st].l, x.note, x.x, x.staff.join(', '), x.docs.join(', '), x.by.join(', '), x.res ? d.resCodes[x.res.code] : '', x.res ? x.res.note : '', x.res ? x.res.by : '', x.res ? x.res.at : '']));
+  const B = [['Tanggal', 'Baris', 'Sesuai', 'Akurasi %', 'Cakupan scan %', 'Tidak di-scan', 'Tidak ada di DMS', 'Scan kurang', 'Scan lebih', 'Menunggu DMS', 'Belum ditinjau']].concat(d.days.map(x => [x.d, x.rows, x.ok, x.acc == null ? '' : +(x.acc * 100).toFixed(1), x.cov == null ? '' : +(x.cov * 100).toFixed(1), x.st.NOSCAN, x.st.NODMS, x.st.LESS, x.st.MORE, x.wait, x.unres]));
+  const C = [['Staf', 'Dealer', 'Scan', 'Pcs', 'Pcs sesuai', 'Perlu dicek', 'Menunggu DMS', 'Dibatalkan']].concat(d.staff.map(s => [s.name, s.cab, s.scans, s.pcs, s.ok, s.check, s.wait, s.voids]));
+  const wb = XLSX.utils.book_new(); [['Rekonsiliasi', A], ['Akurasi harian', B], ['Part Staff', C]].forEach(s => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s[1]), s[0]));
+  XLSX.writeFile(wb, 'Outbound_Control_' + (d.cab === 'ALL' ? 'SEMUA' : d.cab) + '_' + d.from + (d.from !== d.to ? '_sd_' + d.to : '') + '.xlsx');
+}
+resume();
+</script>
+</body>
+</html>

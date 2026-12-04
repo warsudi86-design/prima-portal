@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Outbound Control · Prima Wuling</title>
+<style>
+:root{--bg:#F3F5FA;--card:#fff;--ink:#191919;--mut:#666;--bd:#E3E7F0;--p:#1F4E9E}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1014;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--bd:#2B2E35}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#1F4E9E,#2F6FDB);color:#fff;padding:26px 18px 34px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:720px;margin:-18px auto 40px;padding:0 14px;display:grid;gap:12px}
+a.c{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(20,30,60,.06),0 6px 16px rgba(20,30,60,.05)}
+a.c:hover{border-color:var(--p)}a.c .i{font-size:32px}a.c b{display:block;font-size:17px}a.c span{color:var(--mut);font-size:13.5px}a.c em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--p);white-space:nowrap}
+</style></head><body>
+<header><h1>Outbound Control</h1><p>Kontrol barang keluar sparepart: scan Part Staff vs outbound DMS</p></header>
+<main>
+<a class="c" href="scanner.html"><div class="i">📷</div><div><b>Scanner Barang Keluar</b><span>Scan label bin box di HP, isi qty, simpan.</span></div><em>PART STAFF</em></a>
+<a class="c" href="dashboard.html"><div class="i">📊</div><div><b>Dashboard Akurasi</b><span>Temuan selisih scan vs outbound DMS, tren, performa tim.</span></div><em>SM · PART STAFF</em></a>
+<a class="c" href="upload.html"><div class="i">⬆️</div><div><b>Upload Outbound DMS</b><span>Unggah file outbound DMS di akhir shift.</span></div><em>SM · ADMIN</em></a>
+</main></body></html>

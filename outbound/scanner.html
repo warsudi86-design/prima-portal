@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F4E9E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Outbound Control · Prima Wuling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#1F4E9E;--p2:#2F6FDB;--bg:#F1F5F9;--card:#fff;--tx:#0F172A;--mut:#64748B;--bd:#E2E8F0;--ok:#0F9D8A;--okbg:#E6F6F3;--warn:#D97706;--warnbg:#FEF3C7;--bad:#DC2626;--badbg:#FEE2E2;--pur:#7C3AED;--purbg:#EDE9FE;--gry:#64748B;--grybg:#EEF2F6;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.screen{min-height:100vh;min-height:100dvh}
+/* login */
+#login{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;background:linear-gradient(160deg,#173B7A 0%,#1F4E9E 45%,#2F6FDB 100%)}
+.lgcard{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:24px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}.brand .lg{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;color:#fff;font-size:24px}
+.brand h1{margin:0;font-size:20px;line-height:1.1}.brand small{color:var(--mut);font-size:12.5px}
+.fld{display:block;margin-top:14px;font-size:12.5px;color:var(--mut);font-weight:600}
+.fld select,.fld input[type=text],.fld input[type=password],.fld input[type=number],.fld input[type=date],.fld textarea{display:block;width:100%;margin-top:5px;padding:13px 12px;border:1.5px solid var(--bd);border-radius:12px;background:#fff;font-size:16px;color:var(--tx)}
+.fld select:focus,.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--p2);box-shadow:0 0 0 3px rgba(47,111,219,.15)}
+#pin{letter-spacing:.5em;text-align:center;font-size:24px!important;font-weight:700}
+.err{color:var(--bad);font-size:13.5px;margin-top:10px;min-height:18px;font-weight:500}
+.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:600;font-size:15px;cursor:pointer;background:var(--grybg);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;box-shadow:0 6px 16px rgba(31,78,158,.28)}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--bad);color:#fff}.btn.ghost{background:#fff;border:1.5px solid var(--bd)}
+.btn.big{padding:16px 20px;font-size:17px;width:100%}.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+/* main */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#173B7A,var(--p));color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.top .ttl{flex:1;min-width:0}.top .ttl b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .ttl small{opacity:.85;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;border:0;cursor:pointer}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#34D399}.pill.q .dot{background:#FBBF24}.pill.q{background:rgba(251,191,36,.28)}
+#view{padding:12px 12px 96px;max-width:1180px;margin:0 auto}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:9px 4px 8px;font-size:11.5px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.nav button .ic{font-size:21px;line-height:1}.nav button.on{color:var(--p)}.nav button.on .ic{transform:translateY(-1px)}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.04);margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .sp{flex:1}
+/* camera */
+#camBox{position:relative;background:#0B1220;border-radius:18px;overflow:hidden;aspect-ratio:4/3;max-height:46vh;width:100%;margin-bottom:10px;display:grid;place-items:center;color:#94A3B8}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reticle{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border-radius:12px;pointer-events:none;box-shadow:0 0 0 999px rgba(2,6,23,.38);border:2px solid rgba(255,255,255,.9)}
+.reticle:after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;background:#F43F5E;box-shadow:0 0 10px #F43F5E;animation:scanl 1.6s ease-in-out infinite}
+@keyframes scanl{0%,100%{transform:translateY(-34px)}50%{transform:translateY(34px)}}
+.camhint{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:12.5px;text-shadow:0 1px 3px #000;pointer-events:none}
+.camtools{position:absolute;top:8px;right:8px;display:flex;gap:8px}.camtools button{border:0;border-radius:99px;background:rgba(15,23,42,.65);color:#fff;padding:8px 12px;font-size:13px;font-weight:600}
+.manual{display:flex;gap:8px;margin-bottom:12px}.manual input{flex:1;padding:14px 12px;border:1.5px solid var(--bd);border-radius:12px;font-size:16px;background:#fff;text-transform:uppercase}
+.manual input:focus{outline:none;border-color:var(--p2);box-shadow:0 0 0 3px rgba(47,111,219,.15)}
+/* list rows */
+.row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}.row:last-child{border-bottom:0}
+.row .tm{font-size:12px;color:var(--mut);min-width:40px}.row .mid{flex:1;min-width:0}.row .mid b{display:block;font-size:14.5px}.row .mid span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .q{font-weight:700;font-size:17px;min-width:34px;text-align:right}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.t-ok{background:var(--okbg);color:#0B7A6B}.t-warn{background:var(--warnbg);color:#92400E}.t-bad{background:var(--badbg);color:#B91C1C}.t-pur{background:var(--purbg);color:#6D28D9}.t-gry{background:var(--grybg);color:#475569}.t-or{background:#FFEDD5;color:#C2410C}
+.void{text-decoration:line-through;opacity:.55}
+/* sheet */
+#shd{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:60;display:none}#shd.on{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;transform:translateY(105%);transition:transform .22s ease;max-width:560px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#sheet.on{transform:none}
+#sheet .grab{width:42px;height:4px;border-radius:9px;background:#CBD5E1;margin:-6px auto 12px}
+.part{font-size:24px;font-weight:700;letter-spacing:.02em;word-break:break-all}.pname{font-size:15px;color:var(--mut);margin-top:2px}
+.stp{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.stp button{width:56px;height:56px;border-radius:16px;border:0;background:var(--grybg);font-size:28px;font-weight:700;cursor:pointer}
+.stp input{flex:1;min-width:0;height:56px;text-align:center;font-size:28px;font-weight:700;border:2px solid var(--bd);border-radius:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.chips button{border:1.5px solid var(--bd);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;cursor:pointer}
+.info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.info.warn{background:var(--warnbg);border-color:#FCD34D;color:#92400E}.info.bad{background:var(--badbg);border-color:#FCA5A5;color:#991B1B}
+.state{text-align:center;padding:18px 6px}.state .big{font-size:56px;line-height:1}.state h2{margin:8px 0 4px;font-size:20px}.state p{margin:0;color:var(--mut);font-size:14px}
+.spin{width:44px;height:44px;border:5px solid #DBEAFE;border-top-color:var(--p2);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto}@keyframes sp{to{transform:rotate(360deg)}}
+.ac{max-height:240px;overflow:auto;border:1px solid var(--bd);border-radius:12px;margin-top:8px}.ac div{padding:10px 12px;border-bottom:1px solid var(--bd);cursor:pointer}.ac div:last-child{border-bottom:0}.ac div:active{background:#EFF6FF}.ac small{display:block;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;display:none;max-width:90vw;text-align:center}
+/* rekon */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(6,1fr)}}
+.kpi{background:#fff;border-radius:14px;padding:12px;border-top:4px solid var(--p2);box-shadow:0 1px 2px rgba(15,23,42,.06)}.kpi .k{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.kpi .v{font-size:25px;font-weight:700;margin-top:4px}.kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+.kpi.clk{cursor:pointer}
+.tw{overflow:auto;border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px}th{background:var(--p);color:#fff;padding:8px 9px;text-align:right;white-space:nowrap;position:sticky;top:0;font-weight:600}td{padding:8px 9px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:top}th.l,td.l{text-align:left}tr:nth-child(even) td{background:#FAFBFD}
+td .sub{display:block;color:var(--mut);font-size:11.5px;font-weight:400}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}.ctl label{font-size:11.5px;color:var(--mut);font-weight:700;display:block}.ctl select,.ctl input{padding:9px 10px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.seg button{border:1.5px solid var(--bd);background:#fff;border-radius:99px;padding:6px 12px;font-weight:600;font-size:12.5px;cursor:pointer}.seg button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.note{color:var(--mut);font-size:12.5px;margin:8px 0 0}
+.bar{height:8px;border-radius:9px;background:#E2E8F0;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--ok)}
+.rs select{padding:6px 7px;border:1.5px solid var(--bd);border-radius:8px;font-size:12.5px;max-width:170px}.rs input{padding:6px 7px;border:1.5px solid var(--bd);border-radius:8px;font-size:12.5px;width:130px;margin-top:4px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(min-width:720px){.map{grid-template-columns:repeat(3,1fr)}}
+.sec{font-weight:700;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 8px}
+canvas{max-width:100%}
+.nav{display:none!important}#view{padding-bottom:28px}header.top .pill:last-child{background:#fff;color:#B91C1C;border:1.5px solid #FCA5A5;font-weight:700}
+</style>
+</head>
+<body>
+<div id="login" class="screen">
+  <div class="lgcard">
+    <div class="brand"><div class="lg">📦</div><div><h1>Outbound Control</h1><small>Scan barang keluar sparepart · Prima Wuling</small></div></div>
+    <div id="lgBody"><div class="state"><div class="spin"></div><p style="margin-top:12px">Menghubungi server…</p></div></div>
+  </div>
+</div>
+<div id="main" class="screen" hidden>
+  <header class="top"><div class="ttl"><b id="tDealer">–</b><small id="tUser">–</small></div><button class="pill" id="tSync" onclick="syncTap()"><span class="dot"></span><span id="tSyncT">Online</span></button><button class="pill" onclick="logout()">Keluar</button></header>
+  <div id="camBox" hidden style="margin:12px auto 0;max-width:560px;width:calc(100% - 24px)"><video id="vid" playsinline muted autoplay></video><div class="reticle" id="ret" hidden></div><div class="camhint" id="camHint">Kamera mati</div><div class="camtools" id="camTools" hidden><button id="btnTorch" onclick="camTorch()" hidden>🔦 Senter</button><button onclick="camStop()">✕ Tutup</button></div></div>
+  <div id="view"></div>
+  <nav class="nav" id="nav"></nav>
+</div>
+<div id="shd" onclick="sheetBackdrop()"></div><div id="sheet"></div>
+<div id="toast"></div>
+<script>
+/* ===== konfigurasi ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzk6jwK9vKtM9dXMvg7IQVzlPRjIXacq8PFwWVifyO-qyzeobW8x1Kj09bpAon5gxB7Hg/exec';        // URL web app Apps Script (.../exec), diisi setelah deploy
+const API = () => window.OC_API || API_URL;
+const SESSION_KEY = 'oc_sess', QUEUE_KEY = 'oc_queue', LAST_KEY = 'oc_last';
+
+/* ===== util ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pc = (x, d = 0) => x == null ? '–' : fmt(x * 100, d) + '%';
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+const pkey = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^0+/, '');
+const BIN_RE = /^[A-Z0-9]{1,4}(-[A-Z0-9]{1,4}){1,2}$/i;   // Bin ID = Rak-Kolom-Level, mis. A-A5-1 atau B1-01-04
+const p2 = n => ('0' + n).slice(-2);
+const localTs = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); };
+const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+function toast(t, ms = 2600) { const m = $('toast'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', ms); }
+let AC = null;
+function beep(ok) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.connect(g); g.connect(AC.destination); o.frequency.value = ok ? 880 : 220; g.gain.value = .08; o.start(); o.stop(AC.currentTime + (ok ? .12 : .35)); } catch (e) { } }
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+
+/* ===== state ===== */
+let S = { token: '', me: null, cab: '', cabName: '', today: '', master: [], mIdx: {}, binIdx: {}, alias: {}, scans: [], mver: '', resCodes: {}, boot0: null };
+
+/* ===== API ===== */
+async function api(fn, a, o) {
+  o = o || {}; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), o.timeout || 30000);
+  try {
+    let r;
+    try { r = await fetch(API(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, a: a || {}, t: S.token || '' }), signal: ctl.signal }); }
+    catch (e) { const er = new Error(e.name === 'AbortError' ? 'Server terlalu lama menjawab' : 'Tidak ada koneksi ke server'); er.net = true; throw er; }
+    const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { const er = new Error('Respons server tidak valid'); er.net = true; throw er; }
+    if (j && j.code === 'SESSION' && fn !== 'login') sessionEnded(j.msg);
+    return j;
+  } finally { clearTimeout(to); }
+}
+function sessionEnded(msg) {
+  if (!S.token) return; S.token = ''; LS.del(SESSION_KEY); camStop(); closeSheet(true);
+  $('main').hidden = true; $('login').hidden = false; showLogin(msg || 'Sesi berakhir. Silakan masuk lagi.');
+}
+
+/* ===== login ===== */
+async function initLogin() {
+  $('lgBody').innerHTML = '<div class="state"><div class="spin"></div><p style="margin-top:12px">Menghubungi server…</p></div>';
+  if (!window.OC_API && /PASTE_API_URL/.test(API_URL)) { $('lgBody').innerHTML = '<div class="info bad">URL web app belum diisi. Isi URL /exec dari Apps Script di file <b>config.js</b>.</div>'; return; }
+  try {
+    let r = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); r = await r.json();
+    if (!r.ok) throw new Error(r.msg || 'gagal');
+    S.boot0 = r; LS.set('oc_boot0', r); showLogin();
+  } catch (e) {
+    const c = LS.get('oc_boot0', null);
+    if (c) { S.boot0 = c; showLogin('Mode offline: memakai daftar staf terakhir.'); return; }
+    $('lgBody').innerHTML = '<div class="info bad">Tidak bisa menghubungi server. Periksa sinyal, lalu coba lagi.</div><button class="btn primary big" onclick="initLogin()">Coba lagi</button>';
+  }
+}
+function showLogin(msg) {
+  const b = S.boot0; if (!b) { initLogin(); return; }
+  const last = LS.get(LAST_KEY, {}), cabs = b.cabs.filter(c => b.staff.some(s => s.cabs.includes(c.code) || s.cabs.includes('*')));
+  const cab0 = cabs.some(c => c.code === last.cab) ? last.cab : (cabs[0] || {}).code;
+  $('lgBody').innerHTML = (msg ? '<div class="info warn" style="margin-top:12px">' + esc(msg) + '</div>' : '') +
+    '<label class="fld">Dealer<select id="lgCab" onchange="fillStaff()">' + cabs.map(c => '<option value="' + esc(c.code) + '" ' + (c.code === cab0 ? 'selected' : '') + '>' + esc(c.name ? c.name + ' (' + c.code + ')' : 'Cabang ' + c.code) + '</option>').join('') + '</select></label>' +
+    '<label class="fld">Nama<select id="lgId"></select></label>' +
+    '<label class="fld">PIN (6 digit)<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" onkeydown="if(event.key===\'Enter\')doLogin()"></label>' +
+    '<div class="err" id="lgErr"></div><button class="btn primary big" id="lgBtn" onclick="doLogin()">Masuk</button>';
+  fillStaff(last.id); setTimeout(() => { const e = $('pin'); e && e.focus(); }, 80);
+}
+function fillStaff(sel) {
+  const b = S.boot0, cab = $('lgCab').value, l = b.staff.filter(s => s.cabs.includes(cab) || s.cabs.includes('*'));
+  $('lgId').innerHTML = l.map(s => '<option value="' + esc(s.id) + '" ' + (s.id === sel ? 'selected' : '') + '>' + esc(s.name) + ' · ' + esc(s.role) + '</option>').join('') || '<option value="">(belum ada staf)</option>';
+}
+async function doLogin() {
+  const id = $('lgId').value, cab = $('lgCab').value, pin = $('pin').value.trim(), er = $('lgErr'); er.textContent = '';
+  if (!id) { er.textContent = 'Pilih nama staf.'; return; }
+  if (!/^\d{6}$/.test(pin)) { er.textContent = 'PIN harus 6 digit angka.'; return; }
+  $('lgBtn').disabled = true; $('lgBtn').textContent = 'Memeriksa…';
+  try {
+    const r = await api('login', { id, pin, cab });
+    if (!r.ok) { er.textContent = r.msg; $('pin').value = ''; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; return; }
+    S.token = r.token; S.me = r.me; S.cab = r.cab; S.cabName = r.cabName;
+    LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, at: Date.now(), ttl: r.ttl }); LS.set(LAST_KEY, { id, cab });
+    await enterApp();
+  } catch (e) { er.textContent = e.message; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; }
+}
+async function resume() {
+  const s = LS.get(SESSION_KEY, null);
+  if (s && s.token && Date.now() - s.at < (s.ttl || 21600) * 1000 - 60000) {
+    S.token = s.token; S.me = s.me; S.cab = s.cab; S.cabName = s.cabName;
+    try { await enterApp(true); return; } catch (e) { if (e.net) { S.master = LS.get('oc_mst:' + S.cab, { rows: [] }).rows; await enterApp(true, true); return; } }
+  }
+  initLogin();
+}
+async function logout() { const q = queue().filter(x => x.sid === S.me.id); if (q.length && !confirm(q.length + ' scan belum terkirim ke server. Keluar tetap akan menyimpannya di HP sampai Anda masuk lagi. Lanjut keluar?')) return; try { await api('logout', {}, { timeout: 6000 }); } catch (e) { } S.token = ''; LS.del(SESSION_KEY); camStop(); $('main').hidden = true; $('login').hidden = false; S.boot0 ? showLogin() : initLogin(); }
+
+async function enterApp(resumed, offline) {
+  if (!offline) {
+    const cached = LS.get('oc_mst:' + S.cab, null);
+    const r = await api('boot', { mv: cached ? cached.mver : '' });
+    if (!r.ok) throw new Error(r.msg || 'Gagal memuat');
+    S.me = r.me; S.cabName = r.cabName; S.today = r.today; S.mver = r.mver; S.mwarn = r.mwarn || ''; S.alias = r.alias || {}; S.resCodes = r.resCodes || {};
+    if (r.master) { S.master = r.master; LS.set('oc_mst:' + S.cab, { mver: r.mver, rows: r.master }); } else S.master = cached ? cached.rows : [];
+    S.scans = (r.scans || []).map(rowObj);
+  }
+  reindex();
+  $('login').hidden = true; $('main').hidden = false;
+  $('tDealer').textContent = S.cabName ? S.cabName + ' (' + S.cab + ')' : 'Cabang ' + S.cab; $('tUser').textContent = S.me.name + ' · ' + S.me.role;
+  buildNav(); render(); flushQueue();
+}
+
+function reindex() { S.mIdx = {}; S.binIdx = {}; S.master.forEach(m => { const k = pkey(m[0]); if (k) S.mIdx[k] = m; if (m[2]) (S.binIdx[String(m[2]).toUpperCase().replace(/\s+/g, '')] = S.binIdx[String(m[2]).toUpperCase().replace(/\s+/g, '')] || []).push(m); }); }
+/* master part dibaca ulang dari server tiap 2 menit (server menyinkronkan Inventory Master otomatis); hanya diunduh bila berubah */
+async function refreshMaster() {
+  if (!S.token || SHEET.open || document.hidden) return;
+  try { const r = await api('boot', { mv: S.mver }, { timeout: 15000 }); if (!r || !r.ok) return; const w = S.mwarn; S.mwarn = r.mwarn || ''; if (r.alias) S.alias = r.alias; if (r.master) { S.master = r.master; S.mver = r.mver; LS.set('oc_mst:' + S.cab, { mver: r.mver, rows: r.master }); reindex(); } if (w !== S.mwarn && !SHEET.open) vScan(); } catch (e) { }
+}
+setInterval(refreshMaster, 120000);
+/* ===== queue offline ===== */
+const queue = () => LS.get(QUEUE_KEY, []);
+function setQueue(q) { LS.set(QUEUE_KEY, q); updSync(); }
+function updSync() {
+  const q = queue().filter(x => !x.rej), mine = q.filter(x => S.me && x.sid === S.me.id).length, other = q.length - mine, b = $('tSync'); if (!b) return;
+  b.className = 'pill' + (q.length ? ' q' : ''); $('tSyncT').textContent = q.length ? (mine ? mine + ' belum terkirim' : other + ' milik staf lain') : 'Tersimpan semua';
+}
+function syncTap() { if (queue().length) { toast('Mengirim ulang…'); flushQueue(true); } else toast('Semua scan sudah tersimpan di server'); }
+let FL = false;
+async function flushQueue(manual) {
+  if (FL || !S.token) return; FL = true;
+  try {
+    for (const it of queue().filter(x => !x.rej && x.sid === S.me.id && x.cab === S.cab)) {
+      let r; try { r = await api('saveScan', it, { timeout: 25000 }); } catch (e) { break; }
+      if (r.code === 'SESSION') break;
+      const q = queue(), i = q.findIndex(x => x.uid === it.uid);
+      if (r.ok) { if (i >= 0) q.splice(i, 1); setQueue(q); setScan(it.uid, rowObj(r.row)); }
+      else { if (i >= 0) { q[i].rej = r.msg || 'Ditolak server'; setQueue(q); } setScan(it.uid, { uid: it.uid, status: 'REJECT', msg: r.msg }); }
+    }
+  } finally { FL = false; updSync(); render(true); }
+}
+window.addEventListener('online', () => flushQueue()); setInterval(() => { if (queue().some(x => !x.rej)) flushQueue(); }, 20000);
+
+/* ===== data scan lokal ===== */
+function rowObj(r) { return { uid: r[0], time: r[1], part: r[2], name: r[3], qty: r[4], status: r[5], staff: r[6], master: r[7], why: r[8], date: r[9] }; }
+function setScan(uid, o) { const i = S.scans.findIndex(x => x.uid === uid); if (i >= 0) S.scans[i] = Object.assign({}, S.scans[i], o); else S.scans.unshift(o); }
+function myScans() { return S.scans.concat(queue().filter(x => x.sid === S.me.id && x.cab === S.cab && !S.scans.some(y => y.uid === x.uid)).map(x => ({ uid: x.uid, time: x.ts.slice(11, 16), part: x.part, name: x.name, qty: x.qty, status: x.rej ? 'REJECT' : 'PENDING', staff: S.me.name, msg: x.rej }))); }
+
+/* ===== navigasi (versi sederhana: hanya layar Scan) ===== */
+function buildNav() { }
+function goTab() { }
+let TAB = 'scan', TD = { rows: null };
+function render() { updSync(); $('camBox').hidden = !CAM.on; vScan(); }
+function closeSheet(force) { if (SHEET.lock && !force) return; $('sheet').classList.remove('on'); $('shd').classList.remove('on'); SHEET.open = false; SHEET.lock = false; CAM.paused = false; }
+function sheetBackdrop() { closeSheet(); }
+const SHEET = { open: false, lock: false };
+function openSheet(html) { $('sheet').innerHTML = '<div class="grab"></div>' + html; $('sheet').classList.add('on'); $('shd').classList.add('on'); SHEET.open = true; CAM.paused = true; }
+
+/* ===== kamera + decoder ===== */
+const CAM = { on: false, stream: null, det: null, zx: null, paused: false, timer: null, last: '', lastAt: 0, track: null, busy: false };
+const FORMATS = ['code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'codabar', 'qr_code', 'data_matrix'];
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Gagal memuat ' + src)); document.head.appendChild(s); }); }
+async function initDecoder() {
+  if (CAM.det || CAM.zx) return;
+  if ('BarcodeDetector' in window) { try { const sup = await BarcodeDetector.getSupportedFormats(); const f = FORMATS.filter(x => sup.includes(x)); if (f.length) { CAM.det = new BarcodeDetector({ formats: f }); return; } } catch (e) { } }
+  if (!window.ZXing) await loadScript(window.ZXING_SRC || 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+  const h = new Map(); h.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.CODE_93, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.ITF, ZXing.BarcodeFormat.CODABAR, ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.DATA_MATRIX]);
+  const r = new ZXing.MultiFormatReader(); r.setHints(h); CAM.zx = r; CAM.cv = document.createElement('canvas');
+}
+/** decode satu frame (video atau canvas); mengembalikan teks atau null */
+async function decodeFrame(src) {
+  if (CAM.det) { const r = await CAM.det.detect(src); return r && r.length ? r[0].rawValue : null; }
+  const w = src.videoWidth || src.width, h = src.videoHeight || src.height; if (!w || !h) return null;
+  const cv = CAM.cv, sc = Math.min(1, 960 / w); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+  const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(src, 0, 0, cv.width, cv.height);
+  try { const b = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv))); return CAM.zx.decode(b).getText(); } catch (e) { return null; }
+}
+async function camStart() {
+  if (CAM.on) return;
+  $('camBox').hidden = false; $('camHint').textContent = 'Menyalakan kamera…';
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Browser tidak mendukung kamera (butuh HTTPS).');
+    await initDecoder();
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const v = $('vid'); v.srcObject = CAM.stream; await v.play();
+    CAM.track = CAM.stream.getVideoTracks()[0]; const cp = CAM.track.getCapabilities ? CAM.track.getCapabilities() : {}; $('btnTorch').hidden = !cp.torch;
+    CAM.on = true; CAM.paused = SHEET.open; $('ret').hidden = false; $('camTools').hidden = false; $('camHint').textContent = 'Arahkan ke barcode label bin box';
+    camLoop(); if (TAB === 'scan') vScan();
+  } catch (e) {
+    CAM.on = false; $('camBox').hidden = true;
+    toast(/Permission|NotAllowed|denied/i.test(e.name + e.message) ? 'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau ketik Part No.' : 'Kamera tidak bisa dibuka: ' + e.message, 5000);
+  }
+}
+function camLoop() {
+  clearInterval(CAM.timer);
+  CAM.timer = setInterval(async () => {
+    if (!CAM.on || CAM.paused || CAM.busy || document.hidden) return; CAM.busy = true;
+    try { const t = await decodeFrame($('vid')); if (t) onDecoded(t); } catch (e) { } finally { CAM.busy = false; }
+  }, 160);
+}
+function camStop(keepUi) { clearInterval(CAM.timer); if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; CAM.on = false; $('vid').srcObject = null; $('camBox').hidden = true; $('ret').hidden = true; $('camTools').hidden = true; if (!keepUi && TAB === 'scan' && S.me) vScan(); }
+async function camTorch() { try { CAM.torch = !CAM.torch; await CAM.track.applyConstraints({ advanced: [{ torch: CAM.torch }] }); } catch (e) { toast('Senter tidak didukung'); } }
+function onDecoded(raw) {
+  const now = Date.now(); if (raw === CAM.last && now - CAM.lastAt < 2500) return; CAM.last = raw; CAM.lastAt = now;
+  if (SHEET.open) return; vib(60); handleRaw(raw);
+}
+
+/* ===== resolusi barcode -> part ===== */
+function resolveRaw(raw) {
+  raw = String(raw || '').trim(); const up = raw.toUpperCase();
+  if (S.alias[up]) { const m = S.mIdx[pkey(S.alias[up])]; if (m) return { ok: true, m, via: 'alias' }; }
+  const bk = up.replace(/\s+/g, ''), bl = S.binIdx[bk];
+  if (bl) return bl.length === 1 ? { ok: true, m: bl[0], via: 'bin' } : { ok: false, kind: 'binmulti', raw, cands: bl };
+  if (BIN_RE.test(raw)) return { ok: false, kind: 'bin', raw };
+  const toks = [raw].concat(raw.split(/[\s,;|\r\n\t]+/)).filter(Boolean);
+  for (const t of toks) { const m = S.mIdx[pkey(t)]; if (m) return { ok: true, m, via: 'part' }; }
+  return { ok: false, kind: 'unknown', raw };
+}
+function handleRaw(raw) {
+  const r = resolveRaw(raw); if (r.ok) { openQty({ part: r.m[0], name: r.m[1], raw, inMaster: true, via: r.via }); return; }
+  openUnknown(raw, r.kind, r.cands);
+}
+function onManual() { const el = $('man'), v = el.value.trim(); if (!v) return; el.value = ''; handleRaw(v); }
+
+/* ===== layar Scan ===== */
+function vScan() {
+  const mine = myScans(), tdy = mine.filter(x => x.status !== 'Batal'), pcs = tdy.filter(x => x.status !== 'REJECT').reduce((a, x) => a + (+x.qty || 0), 0);
+  $('camBox').hidden = !CAM.on;
+  $('view').innerHTML =
+    (S.mwarn ? '<div class="info warn">Daftar part tidak bisa diperbarui otomatis dari Inventory Master (memakai data terakhir). Beri tahu SM / admin.</div>' : '') +
+    '<div class="card" style="padding:12px"><div style="display:flex;gap:8px;margin-bottom:10px">' +
+    (CAM.on ? '<button class="btn ghost" style="flex:1" onclick="camStop()">⏹ Matikan kamera</button>' : '<button class="btn primary" style="flex:1;padding:15px" onclick="camStart()">📷 Mulai scan kamera</button>') + '</div>' +
+    '<div class="manual" style="margin:0"><input id="man" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Ketik Part No. atau pakai alat scanner" onkeydown="if(event.key===\'Enter\')onManual()"><button class="btn primary" onclick="onManual()">Cari</button></div>' +
+    '<p class="note">Label boleh berisi Part No. (biasa / 17 digit) atau Bin ID. Cabang dibaca dari login Anda: <b>' + esc(S.cabName || S.cab) + '</b>.</p></div>' +
+    '<div class="card"><h3>Scan hari ini <span class="sp"></span><span class="tag t-gry">' + tdy.length + ' scan · ' + fmt(pcs) + ' pcs</span></h3>' +
+    (mine.length ? mine.slice(0, 8).map(x => scanRow(x, true)).join('') + '' : '<p class="note">Belum ada scan hari ini.</p>') + '</div>';
+  if (!CAM.on && !SHEET.open) setTimeout(() => { const e = $('man'); e && e.focus({ preventScroll: true }); }, 60);
+}
+function statTag(x) {
+  if (x.status === 'PENDING') return '<span class="tag t-warn">⏳ belum terkirim</span>';
+  if (x.status === 'REJECT') return '<span class="tag t-bad">✖ ditolak</span>';
+  if (x.status === 'Batal') return '<span class="tag t-gry">dibatalkan</span>';
+  return '<span class="tag t-ok">✔ tersimpan</span>';
+}
+function scanRow(x, withBtn, showStaff) {
+  const v = x.status === 'Batal';
+  return '<div class="row"><div class="tm">' + esc(x.time || '') + '</div><div class="mid"><b class="' + (v ? 'void' : '') + '">' + esc(x.part) + '</b><span>' + esc(x.name || '') + (x.master === 'Tidak' ? ' · <b style="color:var(--warn)">tidak ada di master</b>' : '') + (showStaff ? ' · ' + esc(x.staff) : '') + (v && x.why ? ' · alasan: ' + esc(x.why) : '') + (x.msg ? ' · ' + esc(x.msg) : '') + '</span>' + statTag(x) + '</div><div class="q ' + (v ? 'void' : '') + '">' + fmt(x.qty) + '</div>' +
+    (withBtn && x.status === 'OK' ? '<button class="btn sm ghost" onclick="askVoid(\'' + esc(x.uid) + '\')">Batalkan</button>' : '') + '</div>';
+}
+
+/* ===== sheet: input qty & simpan ===== */
+let CUR = null;
+function openQty(o) {
+  const dup = myScans().filter(x => x.status !== 'Batal' && x.status !== 'REJECT' && pkey(x.part) === pkey(o.part));
+  CUR = Object.assign({ uid: uuid(), qty: 1, state: 'edit', alias: false, note: '' }, o);
+  const dupHtml = dup.length ? '<div class="info warn">Part ini sudah di-scan hari ini: ' + dup.map(x => fmt(x.qty) + ' pcs (' + esc(x.time) + ')').join(', ') + '. Simpan lagi bila memang keluar lagi.</div>' : '';
+  openSheet('<div id="sb">' +
+    '<div class="part">' + esc(o.part) + '</div><div class="pname">' + esc(o.name || (o.inMaster ? '' : 'Part belum ada di master cabang ini')) + '</div>' +
+    (o.inMaster ? '' : '<div class="info warn">Part ini <b>tidak ada di master</b> cabang. Tetap bisa disimpan; SM akan melihat tanda "tidak ada di master".</div>') + dupHtml +
+    '<div style="font-size:12.5px;color:var(--mut);font-weight:600;margin-top:8px">Qty keluar</div>' +
+    '<div class="stp"><button onclick="qAdj(-1)">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1" oninput="CUR.qty=this.value"><button onclick="qAdj(1)">+</button></div>' +
+    '<div class="chips">' + [1, 2, 4, 5, 10].map(n => '<button onclick="qSet(' + n + ')">' + n + '</button>').join('') + '</div>' +
+    '<details style="margin:4px 0 10px"><summary style="cursor:pointer;color:var(--mut);font-size:13px">+ Catatan (opsional, mis. No. WO)</summary><input id="note" class="fld" type="text" maxlength="200" style="width:100%;padding:11px;border:1.5px solid var(--bd);border-radius:10px;margin-top:6px" placeholder="opsional"></details>' +
+    (o.aliasOffer ? '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0 12px"><input type="checkbox" id="alias" ' + (o.aliasDefault ? 'checked' : '') + '> Ingat barcode ini untuk part ini (berlaku untuk semua staf cabang)</label>' : '') +
+    '<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Batal</button><button class="btn primary" id="saveBtn" style="flex:2;font-size:17px" onclick="saveCur()">SIMPAN</button></div></div>');
+  setTimeout(() => { const q = $('qty'); if (q) { q.focus(); q.select(); } }, 250);
+}
+function qAdj(d) { const q = $('qty'); q.value = Math.max(1, (parseInt(q.value, 10) || 0) + d); CUR.qty = q.value; }
+function qSet(n) { const q = $('qty'); q.value = n; CUR.qty = n; }
+function openUnknown(raw, kind, cands) {
+  CUR = { raw, uid: uuid(), kind };
+  const multi = kind === 'binmulti';
+  openSheet('<div id="sb"><div class="state" style="padding:6px"><div class="big">' + (multi ? '📦' : '🔎') + '</div><h2>' + (multi ? 'Bin ini berisi beberapa part' : kind === 'bin' ? 'Bin ID belum terhubung' : 'Barcode tidak dikenali') + '</h2><p><b>' + esc(raw) + '</b></p></div>' +
+    (multi ? '<div class="info">Pilih part yang Anda keluarkan:</div><div class="ac" id="cl">' + cands.map(m => '<div onclick="pickPart(\'' + esc(m[0]).replace(/'/g, '') + '\')"><b>' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></div>').join('') + '</div>' :
+      '<div class="info">' + (kind === 'bin' ? 'Label ini berisi Bin ID, tetapi belum ada part yang terhubung ke bin ini di cabang Anda. Cari part-nya sekali saja; berikutnya otomatis dikenali.' : 'Barcode tidak cocok dengan Part No. mana pun di master cabang. Cari part secara manual.') + '</div>') +
+    '<label class="fld" style="margin-top:' + (multi ? '10' : '0') + 'px">Cari Part No. / nama part<input id="srch" type="text" autocomplete="off" placeholder="mis. 23573039 atau GATE" oninput="searchPart(this.value)"></label><div id="acl" class="ac" hidden></div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Tutup</button><button class="btn ghost" style="flex:1" onclick="useTyped()">Part baru (tidak di master)</button></div></div>');
+  if (!multi) setTimeout(() => { const e = $('srch'); e && e.focus(); }, 250);
+}
+function searchPart(q) {
+  q = String(q || '').trim().toUpperCase(); const box = $('acl'); if (q.length < 2) { box.hidden = true; return; }
+  const k = pkey(q), res = []; for (const m of S.master) { if (String(m[0]).toUpperCase().includes(q) || (k && pkey(m[0]).includes(k)) || String(m[1]).toUpperCase().includes(q)) { res.push(m); if (res.length >= 8) break; } }
+  box.hidden = false; box.innerHTML = res.length ? res.map(m => '<div onclick="pickPart(\'' + esc(m[0]).replace(/'/g, '') + '\')"><b>' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></div>').join('') : '<div style="color:var(--mut)">Tidak ditemukan</div>';
+}
+function pickPart(p) { const m = S.mIdx[pkey(p)]; if (!m) return; const raw = CUR.raw; closeSheet(); setTimeout(() => openQty({ part: m[0], name: m[1], raw, inMaster: true, aliasOffer: CUR.kind !== 'binmulti', aliasDefault: BIN_RE.test(raw) }), 120); }
+function useTyped() {
+  const v = ($('srch').value || '').trim().toUpperCase().replace(/\s+/g, ''), raw = CUR.raw;
+  if (v.length < 3) { toast('Ketik Part No. di kolom cari dulu (min. 3 karakter)'); return; }
+  closeSheet(); setTimeout(() => openQty({ part: v, name: '', raw, inMaster: false }), 120);
+}
+function sheetState(html) { $('sb').innerHTML = html; }
+async function saveCur() {
+  if (!CUR || CUR.state === 'saving') return; const qty = parseInt($('qty').value, 10), note = ($('note') || {}).value || '';
+  if (!(qty >= 1) || qty > 99999) { toast('Qty harus angka 1 atau lebih'); return; }
+  const wantAlias = !!($('alias') && $('alias').checked); CUR.state = 'saving'; SHEET.lock = true;
+  const item = { uid: CUR.uid, part: CUR.part, name: CUR.name || '', qty, raw: CUR.raw || '', note: String(note).trim(), ts: localTs(), sid: S.me.id, cab: S.cab };
+  sheetState('<div class="state"><div class="spin"></div><h2>Menyimpan…</h2><p>Mohon tunggu, jangan tutup halaman.</p><p style="margin-top:10px"><b>' + esc(item.part) + '</b> × ' + fmt(qty) + '</p></div>');
+  let r = null, netErr = null;
+  try { r = await api('saveScan', item, { timeout: 25000 }); } catch (e) { netErr = e; }
+  SHEET.lock = false; CUR.state = 'done';
+  if (r && r.ok) {
+    const o = rowObj(r.row); setScan(o.uid, o); beep(true); vib([80, 40, 80]);
+    sheetState('<div class="state"><div class="big" style="color:var(--ok)">✔</div><h2 style="color:#0B7A6B">Tersimpan di server</h2><p><b>' + esc(o.part) + '</b> × ' + fmt(o.qty) + ' pcs · ' + esc(o.time) + '</p><p style="margin-top:4px">' + esc(o.name || '') + '</p></div><button class="btn ok big" onclick="closeSheet()">Scan berikutnya</button>');
+    if (wantAlias) api('aliasAdd', { raw: CUR.raw, part: o.part }).then(a => { if (a && a.ok) S.alias[String(CUR.raw).toUpperCase()] = a.part; }).catch(() => { });
+    setTimeout(() => { if (SHEET.open && CUR && CUR.uid === item.uid) closeSheet(); }, 1500); if (TAB === 'scan') vScan();
+  } else if (r && !r.ok && r.code !== 'SESSION') {
+    beep(false); vib(300); CUR.state = 'edit';
+    sheetState('<div class="state"><div class="big" style="color:var(--bad)">✖</div><h2 style="color:var(--bad)">TIDAK tersimpan</h2><p>' + esc(r.msg || 'Ditolak server') + '</p></div><div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Tutup</button><button class="btn primary" style="flex:1" onclick="reopenCur()">Perbaiki</button></div>');
+  } else if (r && r.code === 'SESSION') {
+    const q = queue(); q.push(item); setQueue(q); setScan(item.uid, { uid: item.uid, time: item.ts.slice(11, 16), part: item.part, name: item.name, qty, status: 'PENDING', staff: S.me.name });
+  } else {
+    const q = queue(); q.push(item); setQueue(q); beep(false); vib([200, 80, 200]);
+    sheetState('<div class="state"><div class="big" style="color:var(--warn)">⏳</div><h2 style="color:#B45309">BELUM tersimpan di server</h2><p>' + esc(netErr ? netErr.message : '') + '.<br>Scan ini aman di HP dan dikirim otomatis saat sinyal kembali (tidak akan dobel).</p><p style="margin-top:8px"><b>' + esc(item.part) + '</b> × ' + fmt(qty) + '</p></div><button class="btn primary big" onclick="closeSheet()">Mengerti, scan berikutnya</button>');
+    if (TAB === 'scan') vScan();
+  }
+}
+function reopenCur() { const c = CUR; closeSheet(); setTimeout(() => openQty(Object.assign({}, c, { uid: uuid() })), 120); }
+
+function askVoid(uid) {
+  const x = S.scans.concat(TD.rows || []).find(y => y.uid === uid); if (!x) return; CUR = { void: uid }; openSheet('<div id="sb"><h2 style="margin:0 0 4px">Batalkan scan?</h2><p class="note" style="margin:0 0 8px"><b>' + esc(x.part) + '</b> × ' + fmt(x.qty) + ' · ' + esc(x.time) + '</p><label class="fld" style="margin-top:0">Alasan pembatalan (wajib)<input id="vwhy" type="text" maxlength="200" placeholder="mis. salah scan / qty keliru"></label><div class="err" id="verr"></div><div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="closeSheet()">Kembali</button><button class="btn bad" style="flex:1" id="vbtn" onclick="doVoid()">Batalkan scan</button></div></div>');
+}
+async function doVoid() {
+  const why = $('vwhy').value.trim(); if (why.length < 3) { $('verr').textContent = 'Isi alasan (min. 3 karakter).'; return; }
+  $('vbtn').disabled = true; $('vbtn').textContent = 'Memproses…';
+  try { const r = await api('voidScan', { uid: CUR.void, reason: why }); if (!r.ok) { $('verr').textContent = r.msg; $('vbtn').disabled = false; $('vbtn').textContent = 'Batalkan scan'; return; } const o = rowObj(r.row); setScan(o.uid, o); if (TD.rows) { const i = TD.rows.findIndex(y => y.uid === o.uid); if (i >= 0) TD.rows[i] = o; } closeSheet(); toast('Scan dibatalkan'); render(); }
+  catch (e) { $('verr').textContent = e.message; $('vbtn').disabled = false; $('vbtn').textContent = 'Batalkan scan'; }
+}
+
+/* ===== start ===== */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token) { flushQueue(); refreshMaster(); } });
+resume();
+
+</script>
+</body>
+</html>
