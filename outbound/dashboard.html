@@ -78,6 +78,28 @@ header.top .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.
 .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tile{grid-column:span 2}.tile:nth-child(n+4){grid-column:span 3}}
 @media(max-width:700px){.hero2{grid-template-columns:1fr}.h2g{padding:16px 16px 0}.h2g svg{width:150px;height:150px}.h2m{padding:12px 16px 16px;text-align:center;align-items:center}.h2m h2{font-size:20px}.h2m .vb{justify-content:center}.h2s{padding:12px 16px}.h2s .st{min-width:100%}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile,.tile:nth-child(n+4){grid-column:span 1}.tile:nth-child(5){grid-column:span 2}.tile{min-height:140px}}
+
+/* kontrol + pengingat */
+.ctlcard{display:flex;gap:22px;flex-wrap:wrap;align-items:stretch}
+.ctlcard .ctl{margin-top:0;flex:0 1 auto;align-self:center}
+.rem{flex:1 1 340px;margin-left:auto;max-width:640px;border-left:1px solid var(--bd);padding-left:20px;display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.rem .rt{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.rem .ri{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.35;border:0;background:none;padding:0;text-align:left;color:var(--ink)}
+.rem button.ri{cursor:pointer}.rem button.ri:hover b{text-decoration:underline}
+.rem .ri .e{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:var(--neuBg)}
+.rem .ri.warn .e{background:var(--warnBg)}.rem .ri.crit .e{background:var(--critBg)}.rem .ri.good .e{background:var(--goodBg)}
+.rem .ri span.t{color:var(--mut)}.rem .ri b{color:var(--ink)}
+@media(max-width:900px){.rem{border-left:0;padding-left:0;border-top:1px solid var(--bd);padding-top:12px;max-width:none;flex-basis:100%}}
+/* dialog selidiki */
+.ov{position:fixed;inset:0;background:rgba(10,14,25,.55);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.dlg{background:var(--card);border:1px solid var(--bd);border-radius:18px;max-width:780px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:18px 20px 20px}
+.dlg .dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dlg .dh h3{margin:0;font-size:18px}.dlg .x{margin-left:auto}
+.dlg h4{margin:16px 0 6px;font-size:13.5px}.dlg .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.dlg .sum div{border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--mut);font-weight:600}.dlg .sum b{display:block;font-size:24px;color:var(--ink);line-height:1.15}
+.dlg .clue{border-left:4px solid var(--p2);background:var(--neuBg);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:13px}
+.dlg .clue.w{border-left-color:var(--warn)}.dlg .clue.c{border-left-color:var(--crit)}
+.dlg .tw{max-height:210px}.dlg tfoot td{font-weight:800;border-top:2px solid var(--bd)}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.dlg select,.dlg input{padding:8px 10px;border:1.5px solid var(--bd);border-radius:9px;background:var(--card);font-size:13px}
 /* chips */
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .c-good{background:var(--goodBg);color:var(--goodT)}.c-warn{background:var(--warnBg);color:var(--warnT)}.c-ser{background:var(--serBg);color:var(--serT)}.c-crit{background:var(--critBg);color:var(--critT)}.c-neu{background:var(--neuBg);color:var(--neuT)}
@@ -211,13 +233,30 @@ async function load(force) {
 const skeleton = () => shellHtml() + '<div class="skel"></div><div class="skel" style="height:220px"></div><div class="skel"></div>';
 function shell() { const el = $('ctlbar'); if (el) el.outerHTML = ctlHtml(); }
 function shellHtml() { return ctlHtml(); }
+function remHtml() {
+  const d = D.data, td = D.today, mgr = canEdit(), it = [];
+  const hm = new Date().toTimeString().slice(0, 5);
+  if (d) {
+    const ups = d.cabs.map(c => c.up ? c.up.at.slice(0, 10) : ''), nOk = ups.filter(u => u === td).length, n = d.cabs.length;
+    const upDay = Object.keys(d.up).map(c => d.up[c].at).sort().pop() || '';
+    if (!n) it.push(['', '📤', 'Upload DMS dilakukan setiap akhir shift oleh SM', 'Scan yang DMS-nya belum masuk tampil ⏳ dan belum dihitung sebagai temuan.']);
+    else if (nOk === n) it.push(['good', '✅', 'Upload DMS hari ini sudah masuk', 'Terakhir ' + esc(upDay.slice(11, 16)) + ' WIB' + (n > 1 ? ' · ' + n + ' dealer' : '') + '. Upload ulang bila ada outbound tambahan.']);
+    else it.push(['warn', '📤', (n - nOk) + (n > 1 ? ' dealer' : '') + ' belum upload DMS hari ini', 'Upload di akhir shift agar scan hari ini bisa dinilai.']);
+    const un = d.total.unres;
+    if (mgr) it.push([un ? 'crit' : 'good', un ? '📝' : '✅', un ? un + ' temuan belum diberi keterangan' : 'Semua temuan sudah diberi keterangan', un ? 'Klik untuk menampilkan, lalu pilih penyebabnya.' : 'Pertahankan: tinjau temuan baru setiap hari.', un ? "D.f='UNRES';D.date='';render();go('detail')" : '']);
+    else it.push(['', '👀', 'Mode lihat saja', 'Keterangan temuan diisi oleh SM / Admin.']);
+  } else it.push(['', '⏳', 'Memuat data…', '']);
+  it.push(['', '🎯', 'Target akurasi ≥ ' + fmt(TARGET * 100) + '%', 'Scan setiap barang sebelum keluar dari gudang. Transfer (PTO) juga wajib di-scan.']);
+  it.push(['', '🕒', 'Diperbarui ' + hm + ' WIB', 'Tombol Muat ulang di kanan atas mengambil data terbaru.']);
+  return '<div class="rem"><div class="rt">Pengingat</div>' + it.map(x => { const c = '<span class="e" aria-hidden="true">' + x[1] + '</span><span><b>' + x[2] + '</b>' + (x[3] ? '<br><span class="t">' + x[3] + '</span>' : '') + '</span>'; return x[4] ? '<button class="ri ' + x[0] + '" onclick="' + x[4] + '">' + c + '</button>' : '<div class="ri ' + x[0] + '">' + c + '</div>'; }).join('') + '</div>';
+}
 function ctlHtml() {
   const cabs = myCabs(), admin = S.me.cabs.includes('*'), P = D.preset;
-  return '<div class="card" id="ctlbar" style="margin-top:0"><div class="ctl" style="margin-top:0"><div><label>Dealer</label><select onchange="D.cab=this.value;D.date=\'\';load(true)" ' + (cabs.length < 2 && !admin ? 'disabled' : '') + '>' + (admin ? '<option value="ALL" ' + (D.cab === 'ALL' ? 'selected' : '') + '>Semua dealer</option>' : '') + cabs.map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('') + '</select></div>' +
-    '<div><label>Periode</label><div class="seg">' + [[1, 'Hari ini'], [2, 'Kemarin'], [7, '7 hari'], [30, '30 hari']].map(x => '<button class="' + (P === x[0] ? 'on' : '') + '" onclick="preset(' + x[0] + ')">' + x[1] + '</button>').join('') + '</div></div>' +
-    '<div><label>Dari</label><input type="date" value="' + D.from + '" max="' + D.today + '" onchange="D.from=this.value;if(D.to<D.from)D.to=D.from;D.preset=0;D.date=\'\';load(true)"></div><div><label>Sampai</label><input type="date" value="' + D.to + '" max="' + D.today + '" onchange="D.to=this.value;if(D.from>D.to)D.from=D.to;D.preset=0;D.date=\'\';load(true)"></div></div></div>';
+  return '<div class="card" id="ctlbar" style="margin-top:0"><div class="ctlcard"><div class="ctl" style="margin-top:0"><div><label>Dealer</label><select onchange="D.cab=this.value;D.date=\'\';load(true)" ' + (cabs.length < 2 && !admin ? 'disabled' : '') + '>' + (admin ? '<option value="ALL" ' + (D.cab === 'ALL' ? 'selected' : '') + '>Semua dealer</option>' : '') + cabs.map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('') + '</select></div>' +
+    '<div><label>Periode</label><div class="seg">' + [[1, 'Hari ini'], [2, 'Kemarin'], [7, '7 hari'], [30, '30 hari'], ['M0', 'Bulan ini'], ['M1', 'Bulan lalu']].map(x => '<button class="' + (P === x[0] ? 'on' : '') + '" onclick="preset(' + (typeof x[0] === 'string' ? "'" + x[0] + "'" : x[0]) + ')">' + x[1] + '</button>').join('') + '</div></div>' +
+    '<div><label>Dari</label><input type="date" value="' + D.from + '" max="' + D.today + '" onchange="D.from=this.value;if(D.to<D.from)D.to=D.from;D.preset=0;D.date=\'\';load(true)"></div><div><label>Sampai</label><input type="date" value="' + D.to + '" max="' + D.today + '" onchange="D.to=this.value;if(D.from>D.to)D.from=D.to;D.preset=0;D.date=\'\';load(true)"></div></div>' + remHtml() + '</div></div>';
 }
-function preset(n) { D.preset = n; D.date = ''; if (n === 1) { D.from = D.to = D.today; } else if (n === 2) { D.from = D.to = addD(D.today, -1); } else { D.to = D.today; D.from = addD(D.today, -(n - 1)); } load(true); }
+function preset(n) { D.preset = n; D.date = ''; if (n === 'M0') { D.to = D.today; D.from = D.today.slice(0, 8) + '01'; } else if (n === 'M1') { const y = +D.today.slice(0, 4), m = +D.today.slice(5, 7), py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1, last = new Date(Date.UTC(py, pm, 0)).getUTCDate(); D.from = py + '-' + String(pm).padStart(2, '0') + '-01'; D.to = py + '-' + String(pm).padStart(2, '0') + '-' + String(last).padStart(2, '0'); } else if (n === 1) { D.from = D.to = D.today; } else if (n === 2) { D.from = D.to = addD(D.today, -1); } else { D.to = D.today; D.from = addD(D.today, -(n - 1)); } load(true); }
 
 /* ===================== turunan ===================== */
 function issuesOf(rows) { return rows.filter(x => x.st !== 'OK' && x.st !== 'WAIT'); }
@@ -232,7 +271,7 @@ function sums(d) {
 function destroyCharts() { ['a', 'b'].forEach(k => { if (CH[k]) { CH[k].destroy(); CH[k] = null; } }); }
 function render() {
   const d = D.data, t = d.total, X = sums(d), A = $('app'); destroyCharts();
-  const waitDays = d.days.filter(x => x.wait > 0).map(x => x.d), single = d.from === d.to;
+  const nDays = d.days.length, perTxt = nDays + ' hari', waitDays = d.days.filter(x => x.wait > 0).map(x => x.d), single = d.from === d.to;
   /* ---- vonis ---- */
   let vc, vi, vh, vp, vb = '';
   if (!t.rows) { vc = 'neu'; vi = '📭'; vh = 'Belum ada data pada periode ini'; vp = 'Belum ada scan dan belum ada outbound DMS yang diupload untuk ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to)) + '.'; }
@@ -248,8 +287,8 @@ function render() {
   /* ---- hero scorecard ---- */
   const acc = t.acc, bnd = band(acc), R = 54, C = 2 * Math.PI * R, off = acc == null ? C : C * (1 - Math.max(0, Math.min(1, acc)));
   const hc = vc === 'neu' ? 'neu' : vc;
-  const gauge = '<div class="h2g"><svg viewBox="0 0 140 140" role="img" aria-label="Akurasi ' + pc(acc) + '"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--grid)" stroke-width="12"/><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + COL[bnd] + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)">' + (acc == null ? '–' : fmt(acc * 100, 1) + '%') + '</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="var(--mut)">akurasi baris</text></svg><span class="chip c-' + bnd + '">' + BI[bnd] + ' ' + BL[bnd] + '</span><div class="gs">Target ≥ ' + fmt(TARGET * 100) + '% · ' + fmt(t.ok) + ' dari ' + fmt(t.rows - X.wait) + ' baris sesuai</div></div>';
-  const evalRows = Math.max(1, t.rows - X.wait), shr = n => Math.min(100, Math.round(n / evalRows * 100));
+  const gauge = '<div class="h2g"><svg viewBox="0 0 140 140" role="img" aria-label="Akurasi ' + pc(acc) + '"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--grid)" stroke-width="12"/><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + COL[bnd] + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)">' + (acc == null ? '–' : fmt(acc * 100, 1) + '%') + '</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="var(--mut)">akurasi baris</text></svg><span class="chip c-' + bnd + '">' + BI[bnd] + ' ' + BL[bnd] + '</span><div class="gs">Target ≥ ' + fmt(TARGET * 100) + '% · ' + fmt(t.ok) + ' dari ' + fmt(t.rows) + ' baris sesuai</div></div>';
+  const evalRows = Math.max(1, t.rows), shr = n => Math.min(100, Math.round(n / evalRows * 100));
   const tile = (cls, ic, k, v, u, sub, f, w) => '<button class="tile ' + cls + '" onclick="D.f=\'' + f + '\';D.date=\'\';render();go(\'detail\')"><div class="th"><span class="ti" aria-hidden="true">' + ic + '</span><span class="tk">' + k + '</span></div><div class="tv">' + v + (u ? ' <span class="u">' + u + '</span>' : '') + '</div><div class="ts">' + sub + '</div><div class="tb"><i style="width:' + Math.max(0, Math.min(100, w)) + '%"></i></div></button>';
   const kpis = '<div class="tiles">' +
     tile(band(t.cov), '🎯', 'Cakupan scan', pc(t.cov), '', t.dms ? fmt(t.matched) + ' dari ' + fmt(t.dms) + ' pcs outbound DMS ter-scan' : 'Belum ada outbound DMS', 'ALL', (t.cov || 0) * 100) +
@@ -260,9 +299,9 @@ function render() {
   const side = '<div class="h2s"><div class="st"><div class="n c-crit-t">' + (X.kurang ? '−' + fmt(X.kurang) : '0') + ' <small>pcs</small></div><div class="t"><b>Potensi stok fisik kurang</b>keluar fisik lebih banyak dari catatan DMS</div></div><div class="div"></div>' +
     '<div class="st"><div class="n c-warn-t">' + (X.lebih ? '+' + fmt(X.lebih) : '0') + ' <small>pcs</small></div><div class="t"><b>Potensi stok fisik lebih</b>tercatat keluar di DMS, tetapi tidak di-scan</div></div><div class="div"></div>' +
     '<div class="st"><div class="n c-neu-t">' + fmt(X.wait) + ' <small>part</small></div><div class="t"><b>Menunggu upload DMS</b>belum dinilai, tidak dihitung sebagai temuan</div></div></div>';
-  const hero = '<section class="hero2 ' + hc + '" role="status">' + gauge + '<div class="h2m"><div class="ey"><span aria-hidden="true">' + vi + '</span> Status akurasi · ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to)) + '</div><h2>' + vh + '</h2><p>' + vp + '</p>' + (vb ? '<div class="vb">' + vb + '</div>' : '') + '<div class="meta">Upload DMS terakhir: ' + upTxt + '</div></div>' + side + '</section>';
+  const hero = '<section class="hero2 ' + hc + '" role="status">' + gauge + '<div class="h2m"><div class="ey"><span aria-hidden="true">' + vi + '</span> Status akurasi · ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to) + ' (' + perTxt + ')') + '</div><h2>' + vh + '</h2><p>' + vp + '</p>' + (vb ? '<div class="vb">' + vb + '</div>' : '') + '<div class="meta">Upload DMS terakhir: ' + upTxt + '</div></div>' + side + '</section>';
   /* ---- kalender ---- */
-  const cal = '<div class="card"><h2>Akurasi per hari <span class="sub">klik tanggal untuk memfilter temuan</span></h2><div class="cal">' + d.days.map(x => { const b = x.wait && x.acc == null ? 'neu' : band(x.acc); return '<button class="day ' + b + (D.date === x.d ? ' on' : '') + '" onclick="D.date=D.date===\'' + x.d + '\'?\'\':\'' + x.d + '\';render()" aria-label="' + x.d + ' ' + BL[b] + '"><b>' + dDow(x.d) + '</b><b>' + dShort(x.d) + '</b><span class="ic">' + BI[b] + '</span><span class="pc">' + (x.acc == null ? '–' : fmt(x.acc * 100, 0) + '%') + '</span><small>' + (x.rows - x.ok - x.wait) + ' temuan</small></button>'; }).join('') + '</div><div class="legend"><span><b>✔</b> ≥ ' + fmt(TARGET * 100) + '% akurat</span><span><b>⚠</b> 90–98% perlu perhatian</span><span><b>✖</b> &lt; 90% tidak akurat</span><span><b>⏳</b> menunggu upload DMS</span></div></div>';
+  const cal = '<div class="card"><h2>Akurasi per hari <span class="chip c-neu">📅 ' + perTxt + (single ? '' : ' · ' + dShort(d.from) + ' – ' + dShort(d.to)) + '</span> <span class="sub">klik tanggal untuk memfilter temuan</span></h2><div class="cal">' + d.days.map(x => { const b = x.wait && x.acc == null ? 'neu' : band(x.acc); return '<button class="day ' + b + (D.date === x.d ? ' on' : '') + '" onclick="D.date=D.date===\'' + x.d + '\'?\'\':\'' + x.d + '\';render()" aria-label="' + x.d + ' ' + BL[b] + '"><b>' + dDow(x.d) + '</b><b>' + dShort(x.d) + '</b><span class="ic">' + BI[b] + '</span><span class="pc">' + (x.acc == null ? '–' : fmt(x.acc * 100, 0) + '%') + '</span><small>' + (x.rows - x.ok) + ' temuan</small></button>'; }).join('') + '</div><div class="legend"><span><b>✔</b> ≥ ' + fmt(TARGET * 100) + '% akurat</span><span><b>⚠</b> 90–98% perlu perhatian</span><span><b>✖</b> &lt; 90% tidak akurat</span><span><b>⏳</b> menunggu upload DMS</span></div></div>';
   /* ---- temuan prioritas ---- */
   let fl = issuesOf(d.rows); if (D.date) fl = fl.filter(x => x.d === D.date); fl.sort((a, b) => sev(b) - sev(a));
   const topN = D.all ? fl.length : 6;
@@ -292,8 +331,54 @@ function findCard(x) {
   return '<div class="find ' + s.c + '"><div class="fh">' + chip(x.st) + '<span class="fp">' + esc(x.p) + '</span><span class="fn">' + esc(x.n) + '</span><span class="sp"></span><span class="fn">' + dDow(x.d) + ', ' + dShort(x.d) + (D.cab === 'ALL' ? ' · ' + esc(x.cab) : '') + '</span></div>' +
     '<div class="fq"><div>DI-SCAN<b>' + fmt(x.s) + '</b></div><div>OUTBOUND DMS<b>' + fmt(x.o) + '</b></div><div>SELISIH STOK<b style="color:var(--' + (s.c === 'crit' ? 'critT' : s.c === 'warn' ? 'warnT' : 'serT') + ')">' + (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff)) + '</b></div></div>' +
     '<div class="fx"><b>' + s.h + '</b></div>' + (x.x ? '<span class="hint">🔎 ' + esc(x.x) + '</span>' : '') +
-    '<div class="fa"><b>Langkah:</b> ' + s.a + '</div><div class="fm">' + (x.staff.length ? 'Part Staff: ' + esc(x.staff.join(', ')) + ' · ' : '') + (x.by.length ? 'SA: ' + esc(x.by.join(', ')) + ' · ' : '') + docs + '</div>' +
+    '<div class="fa"><b>Langkah:</b> ' + s.a + '</div><div class="fm">' + (x.staff.length ? 'Part Staff: ' + esc(x.staff.join(', ')) + ' · ' : '') + (x.by.length ? 'SA: ' + esc(x.by.join(', ')) + ' · ' : '') + docs + ' <button class="btn sm" style="margin-left:6px" onclick="invest(' + D.data.rows.indexOf(x) + ')">🔍 Selidiki</button></div>' +
     (mgr ? resUi(x) : (x.res ? '<div class="fm">Keterangan SM: <b>' + esc(D.data.resCodes[x.res.code]) + '</b>' + (x.res.note ? ' — ' + esc(x.res.note) : '') + '</div>' : '')) + '</div>';
+}
+/* ===================== selidiki ===================== */
+function closeInv() { const o = $('inv'); if (o) o.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInv(); });
+function invest(i) {
+  const x = D.data.rows[i], s = ST[x.st], gapStok = x.o - x.s, sc = x.sc || [], ol = x.ol || [], cl = [];
+  const sSc = sc.reduce((a, r) => a + r.q, 0), sOl = ol.reduce((a, r) => a + r.q, 0);
+  if (x.st === 'WAIT') cl.push(['', 'Outbound DMS tanggal ini belum diupload, jadi belum bisa dinilai. Minta SM upload di akhir shift.']);
+  const dup = {}; sc.forEach(r => { const k = r.by + '|' + r.t + '|' + r.q; dup[k] = (dup[k] || 0) + 1; });
+  Object.keys(dup).filter(k => dup[k] > 1).forEach(k => { const p = k.split('|'); cl.push(['w', '<b>Kemungkinan scan ganda:</b> ' + dup[k] + ' scan identik (' + esc(p[0]) + ', jam ' + esc(p[1]) + ', qty ' + p[2] + '). Bila benar, Part Staff dapat membatalkan salah satunya di aplikasi scanner (tombol Batalkan).']); });
+  if (x.st !== 'WAIT' && x.st !== 'OK') {
+    const gap = Math.abs(gapStok);
+    if (x.s > x.o) {
+      const one = sc.filter(r => r.q === gap);
+      if (one.length) cl.push(['w', 'Ada scan sebesar <b>' + gap + ' pcs</b> (' + one.map(r => esc(r.by) + ' jam ' + esc(r.t)).join('; ') + ') yang sama dengan selisih. Periksa apakah barang itu memang keluar tetapi dokumen DMS-nya belum dibuat.']);
+      if (x.o > 0 && x.s === x.o * 10) cl.push(['c', 'Qty scan tepat <b>10× lipat</b> DMS. Kemungkinan salah ketik qty saat scan.']);
+      if (x.st === 'NODMS') cl.push(['w', 'Tidak ada dokumen DMS untuk part ini pada tanggal tersebut padahal DMS tanggal ini sudah diupload. Cek ke SA: dokumen belum dibuat, atau dibuat di tanggal lain.']);
+    } else {
+      const one = ol.filter(r => r.q === gap);
+      if (one.length) cl.push(['w', 'Dokumen <b>' + esc(one.map(r => r.doc).join(', ')) + '</b> (qty ' + gap + ') sama dengan selisih. Cek apakah barang di dokumen itu benar-benar keluar; jika ya, berarti belum di-scan.']);
+      if (ol.some(r => /transfer|PTO/i.test(r.tp))) cl.push(['', 'Ada baris <b>Transfer (PTO)</b>. Barang transfer keluar juga wajib di-scan oleh Part Staff.']);
+      if (x.s > 0 && x.o === x.s * 10) cl.push(['c', 'Qty DMS tepat <b>10× lipat</b> scan. Kemungkinan salah ketik qty di DMS.']);
+    }
+    if (x.x) cl.push(['w', '🔎 ' + esc(x.x)]);
+    cl.push(['', '<b>Langkah:</b> ' + s.a]);
+  }
+  if (!cl.length) cl.push(['', 'Tidak ada hal yang perlu ditindaklanjuti.']);
+  const sT = sc.length ? '<div class="tw"><table><thead><tr><th class="l">Jam</th><th class="l">Part Staff</th><th>Qty</th></tr></thead><tbody>' + sc.map(r => '<tr><td class="l">' + esc(r.t || '–') + '</td><td class="l">' + esc(r.by) + '</td><td>' + fmt(r.q) + '</td></tr>').join('') + '</tbody><tfoot><tr><td class="l" colspan="2">Total scan</td><td>' + fmt(sSc) + '</td></tr></tfoot></table></div>' : '<div class="empty" style="padding:10px">Tidak ada scan pada tanggal ini.</div>';
+  const oT = ol.length ? '<div class="tw"><table><thead><tr><th class="l">No. dokumen</th><th class="l">Jenis</th><th class="l">Dibuat oleh</th><th class="l">No. WO</th><th>Qty</th></tr></thead><tbody>' + ol.map(r => '<tr><td class="l">' + esc(r.doc) + '</td><td class="l">' + esc(r.tp || '–') + '</td><td class="l">' + esc(r.by) + '</td><td class="l">' + esc(r.wo || '–') + '</td><td>' + fmt(r.q) + '</td></tr>').join('') + '</tbody><tfoot><tr><td class="l" colspan="4">Total outbound DMS</td><td>' + fmt(sOl) + '</td></tr></tfoot></table></div>' : '<div class="empty" style="padding:10px">' + (x.st === 'WAIT' ? 'Outbound DMS belum diupload.' : 'Tidak ada dokumen DMS untuk part ini.') + '</div>';
+  let foot;
+  if (canEdit() && x.st !== 'OK' && x.st !== 'WAIT') {
+    const o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (x.res && x.res.code === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
+    foot = '<h4>Keterangan SM</h4><div class="row"><select id="ivc">' + o + '</select><input id="ivn" style="flex:1;min-width:180px" placeholder="catatan (wajib bila “Lainnya”)" value="' + esc(x.res ? x.res.note : '') + '"><button class="btn p" onclick="invSave(' + i + ')">Simpan</button></div>' + (x.res ? '<div class="fm" style="margin-top:6px">✔ tersimpan oleh ' + esc(x.res.by) + ' · ' + esc(x.res.at.slice(5, 16)) + '</div>' : '');
+  } else foot = x.res ? '<h4>Keterangan SM</h4><div class="clue"><b>' + esc(D.data.resCodes[x.res.code]) + '</b>' + (x.res.note ? ' — ' + esc(x.res.note) : '') + '</div>' : '';
+  closeInv();
+  const el = document.createElement('div'); el.className = 'ov'; el.id = 'inv'; el.onclick = e => { if (e.target === el) closeInv(); };
+  el.innerHTML = '<div class="dlg" role="dialog" aria-label="Selidiki selisih"><div class="dh">' + chip(x.st) + '<h3>' + esc(x.p) + '</h3><span style="color:var(--mut)">' + esc(x.n) + '</span><button class="btn sm x" onclick="closeInv()" aria-label="Tutup">✕ Tutup</button></div>' +
+    '<div style="margin-top:4px;color:var(--mut);font-size:12.5px">' + dDow(x.d) + ', ' + dShort(x.d) + ' · ' + esc(cabLabel(x.cab)) + '</div>' +
+    '<div class="sum"><div>Di-scan<b>' + fmt(x.s) + '</b></div><div>Outbound DMS<b>' + fmt(x.o) + '</b></div><div>Selisih stok<b style="color:var(--' + (x.st === 'WAIT' ? 'neuT' : gapStok === 0 ? 'goodT' : 'critT') + ')">' + (x.st === 'WAIT' ? '—' : (gapStok > 0 ? '+' : gapStok < 0 ? '−' : '') + fmt(Math.abs(gapStok))) + '</b></div></div>' +
+    '<h4>Kemungkinan penyebab &amp; langkah</h4>' + cl.map(c => '<div class="clue ' + c[0] + '">' + c[1] + '</div>').join('') +
+    '<h4>Rincian scan Part Staff</h4>' + sT + '<h4>Rincian outbound DMS</h4>' + oT + foot + '</div>';
+  document.body.appendChild(el);
+}
+async function invSave(i) {
+  const x = D.data.rows[i], code = $('ivc').value, note = $('ivn').value.trim();
+  try { const r = await api('resolve', { cab: x.cab, date: x.d, part: x.p, code, note }); if (!r.ok) { toast(r.msg); return; } x.res = r.res; D.data.total.unres = D.data.rows.filter(y => y.st !== 'OK' && y.st !== 'WAIT' && !y.res).length; toast(code ? 'Keterangan tersimpan' : 'Keterangan dihapus'); closeInv(); render(); } catch (e) { toast(e.message); }
 }
 function resUi(x) {
   const i = D.data.rows.indexOf(x), o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (x.res && x.res.code === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
@@ -317,7 +402,7 @@ function detailTable() {
   $('dtSeg').innerHTML = segs.map(s => '<button class="' + (D.f === s[0] ? 'on' : '') + '" onclick="D.f=\'' + s[0] + '\';detailTable()">' + s[1] + '</button>').join('') + (D.date ? '<button onclick="D.date=\'\';render()">📅 ' + dShort(D.date) + ' ✕</button>' : '');
   const l = dtFiltered(); $('dtCount').textContent = l.length + ' baris';
   $('dtTbl').innerHTML = '<table><thead><tr>' + (multiD ? '<th class="l">Tanggal</th>' : '') + (multiC ? '<th class="l">Dealer</th>' : '') + '<th class="l">Part No.</th><th class="l">Nama part</th><th>Scan</th><th>DMS</th><th title="DMS − Scan. Negatif = potensi stok fisik kurang">Selisih stok</th><th class="l">Status</th><th class="l">Penjelasan</th><th class="l">Staf scan</th>' + (canEdit() ? '<th class="l">Keterangan SM</th>' : '') + '</tr></thead><tbody>' +
-    (l.length ? l.slice(0, 500).map(x => { const i = d.rows.indexOf(x), df = x.o - x.s, wt = x.st === 'WAIT'; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (wt ? 'neuT' : df === 0 ? 'goodT' : 'critT') + ')">' + (wt ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + fmt(Math.abs(df))) + '</b></td><td class="l">' + chip(x.st) + '</td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canEdit() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>') + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table>' + (l.length > 500 ? '<div class="lead" style="padding:8px">500 baris teratas ditampilkan; Export Excel memuat semuanya.</div>' : '');
+    (l.length ? l.slice(0, 500).map(x => { const i = d.rows.indexOf(x), df = x.o - x.s, wt = x.st === 'WAIT'; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (wt ? 'neuT' : df === 0 ? 'goodT' : 'critT') + ')">' + (wt ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + fmt(Math.abs(df))) + '</b></td><td class="l">' + chip(x.st) + ' <button class="btn sm" title="Selidiki" onclick="invest(' + i + ')">🔍</button></td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canEdit() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>') + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table>' + (l.length > 500 ? '<div class="lead" style="padding:8px">500 baris teratas ditampilkan; Export Excel memuat semuanya.</div>' : '');
 }
 function editRes(i) { D.date = D.data.rows[i].d; D.f = 'ISSUE'; D.q = D.data.rows[i].p; render(); go('finds'); }
 
