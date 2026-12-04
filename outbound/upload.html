@@ -165,22 +165,18 @@ async function initLogin() {
   }
 }
 function showLogin(msg) {
-  const b = S.boot0; if (!b) { initLogin(); return; }
-  const last = LS.get(LAST_KEY, {}), cabs = b.cabs.filter(c => b.staff.some(s => s.cabs.includes(c.code) || s.cabs.includes('*')));
-  const cab0 = cabs.some(c => c.code === last.cab) ? last.cab : (cabs[0] || {}).code;
+  const b = S.boot0; if (!b) { initLogin(); return; } const last = LS.get(LAST_KEY, {});
+  const nm = c => { const f = b.cabs.find(x => x.code === c); return f && f.name ? f.name : 'Cabang ' + c; };
+  const l = b.staff.filter(s => ['SM', 'Admin'].includes(s.role)).sort((x, y) => (x.role === 'Admin' ? 0 : 1) - (y.role === 'Admin' ? 0 : 1) || x.name.localeCompare(y.name));
   $('lgBody').innerHTML = (msg ? '<div class="info warn" style="margin-top:12px">' + esc(msg) + '</div>' : '') +
-    '<label class="fld">Dealer<select id="lgCab" onchange="fillStaff()">' + cabs.map(c => '<option value="' + esc(c.code) + '" ' + (c.code === cab0 ? 'selected' : '') + '>' + esc(c.name ? c.name + ' (' + c.code + ')' : 'Cabang ' + c.code) + '</option>').join('') + '</select></label>' +
-    '<label class="fld">Nama<select id="lgId"></select></label>' +
+    '<label class="fld">Nama<select id="lgId">' + (l.map(s => '<option value="' + esc(s.id) + '" ' + (s.id === last.id ? 'selected' : '') + '>' + esc(s.name) + ' · ' + esc(s.role) + ' · ' + (s.cabs.includes('*') ? 'Semua dealer' : s.cabs.map(nm).join(', ')) + '</option>').join('') || '<option value="">(belum ada SM / Admin)</option>') + '</select></label>' +
     '<label class="fld">PIN (6 digit)<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" onkeydown="if(event.key===\'Enter\')doLogin()"></label>' +
     '<div class="err" id="lgErr"></div><button class="btn primary big" id="lgBtn" onclick="doLogin()">Masuk</button>';
-  fillStaff(last.id); setTimeout(() => { const e = $('pin'); e && e.focus(); }, 80);
+  setTimeout(() => { const e = $('pin'); e && e.focus(); }, 80);
 }
-function fillStaff(sel) {
-  const b = S.boot0, cab = $('lgCab').value, l = b.staff.filter(s => s.cabs.includes(cab) || s.cabs.includes('*'));
-  $('lgId').innerHTML = l.map(s => '<option value="' + esc(s.id) + '" ' + (s.id === sel ? 'selected' : '') + '>' + esc(s.name) + ' · ' + esc(s.role) + '</option>').join('') || '<option value="">(belum ada staf)</option>';
-}
+function pickCab(id) { const b = S.boot0, s = b.staff.find(x => x.id === id), last = LS.get(LAST_KEY, {}); if (!s) return ''; const ok = s.cabs.includes('*') ? b.cabs.map(c => c.code) : s.cabs; return ok.includes(last.cab) ? last.cab : (ok[0] || ''); }
 async function doLogin() {
-  const id = $('lgId').value, cab = $('lgCab').value, pin = $('pin').value.trim(), er = $('lgErr'); er.textContent = '';
+  const id = $('lgId').value, cab = pickCab($('lgId').value), pin = $('pin').value.trim(), er = $('lgErr'); er.textContent = '';
   if (!id) { er.textContent = 'Pilih nama staf.'; return; }
   if (!/^\d{6}$/.test(pin)) { er.textContent = 'PIN harus 6 digit angka.'; return; }
   $('lgBtn').disabled = true; $('lgBtn').textContent = 'Memeriksa…';
