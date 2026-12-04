@@ -149,8 +149,9 @@ tr:last-child td{border-bottom:0}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;display:none;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}.empty .big{font-size:34px}
 
+#calcard .cal.fit .day{flex:1 1 0;min-width:0}.calt{text-align:center;margin-top:4px}.lcol{min-width:0}.lcol>.card:first-child{margin-top:14px}
 .split{display:block}
-@media(min-width:1320px){.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}.split>.card,.split>.trendcol{margin-top:14px}.split .grid2{grid-template-columns:1fr;gap:0}.trendcol{position:sticky;top:8px}}
+@media(min-width:1320px){.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}.split>.trendcol{margin-top:14px}.split .grid2{grid-template-columns:1fr;gap:14px}.split .trendcol .card{margin-top:0}.trendcol{position:sticky;top:8px}}
 .fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}.fbar .sp{flex:1}
 .fbar .kbh{font-size:12px;color:var(--mut)}.kbh kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--bd);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--neuBg)}
 .bbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;padding:9px 11px;border:1.5px solid var(--bd);border-radius:12px;background:var(--neuBg);position:sticky;top:6px;z-index:5}
@@ -160,7 +161,7 @@ tr:last-child td{border-bottom:0}
 .printhd{display:none}
 @media print{
   body.pf{--bg:#fff;--card:#fff;--ink:#111;--mut:#555;--bd:#ccc;--neuBg:#f2f2f2;background:#fff;color:#111}
-  body.pf header.top,body.pf #toast,body.pf #app>:not(.split),body.pf .trendcol,body.pf .fbar,body.pf .bbar,body.pf .fck,body.pf .find select,body.pf .find input,body.pf .find .btn,body.pf #finds>div[style*="center"]{display:none!important}
+  body.pf header.top,body.pf #toast,body.pf #app>:not(.split),body.pf .trendcol,body.pf #calcard,body.pf .fbar,body.pf .bbar,body.pf .fck,body.pf .find select,body.pf .find input,body.pf .find .btn,body.pf #finds>div[style*="center"]{display:none!important}
   body.pf .split{display:block}body.pf .printhd{display:block;font-size:12px;color:#444;margin-bottom:6px}body.pf .find{break-inside:avoid}body.pf .card{box-shadow:none;border:0;padding:0}
 }
 </style>
@@ -207,7 +208,7 @@ const band = a => a == null ? 'neu' : a >= TARGET ? 'good' : a >= .9 ? 'warn' : 
 const BI = { good: '✔', warn: '⚠', crit: '✖', neu: '⏳' }, BL = { good: 'Akurat', warn: 'Perlu perhatian', crit: 'Tidak akurat', neu: 'Belum dinilai' };
 
 /* ===================== state & API ===================== */
-let S = { token: '', me: null, boot0: null }, D = { cab: '', from: '', to: '', today: '', data: null, wide: null, f: 'ISSUE', q: '', date: '', all: false, loading: false, req: 0, ff: '', sel: {}, fi: -1, vis: [], bc: '', bn: '' }, CH = { a: null, b: null };
+let S = { token: '', me: null, boot0: null }, D = { cab: '', from: '', to: '', today: '', data: null, wide: null, f: 'ISSUE', q: '', date: '', all: false, loading: false, req: 0, calAll: false, ff: '', sel: {}, fi: -1, vis: [], bc: '', bn: '' }, CH = { a: null, b: null };
 async function api(fn, a, o) {
   o = o || {}; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), o.timeout || 30000);
   try {
@@ -342,7 +343,8 @@ function render() {
     '<div class="st"><div class="n c-neu-t">' + fmt(X.wait) + ' <small>part</small></div><div class="t"><b>Menunggu upload DMS</b>belum dinilai, tidak dihitung sebagai temuan</div></div></div>';
   const hero = '<section class="hero2 ' + hc + '" role="status">' + gauge + '<div class="h2m"><div class="ey"><span aria-hidden="true">' + vi + '</span> Status akurasi · ' + (single ? dShort(d.from) : dShort(d.from) + ' – ' + dShort(d.to) + ' (' + perTxt + ')') + '</div><h2>' + vh + '</h2><p>' + vp + '</p>' + (vb ? '<div class="vb">' + vb + '</div>' : '') + '<div class="meta">Upload DMS terakhir: ' + upTxt + '</div></div>' + side + '</section>';
   /* ---- kalender ---- */
-  const cal = '<div class="card"><h2>Akurasi per hari <span class="chip c-neu">📅 ' + perTxt + (single ? '' : ' · ' + dShort(d.from) + ' – ' + dShort(d.to)) + '</span> <span class="sub">klik tanggal untuk memfilter temuan</span></h2><div class="cal">' + d.days.map(x => { const b = x.wait && x.acc == null ? 'neu' : band(x.acc); return '<button class="day ' + b + (D.date === x.d ? ' on' : '') + '" onclick="D.date=D.date===\'' + x.d + '\'?\'\':\'' + x.d + '\';render()" aria-label="' + x.d + ' ' + BL[b] + '"><b>' + dDow(x.d) + '</b><b>' + dShort(x.d) + '</b><span class="ic">' + BI[b] + '</span><span class="pc">' + (x.acc == null ? '–' : fmt(x.acc * 100, 0) + '%') + '</span><small>' + (x.rows - x.ok) + ' temuan</small></button>'; }).join('') + '</div><div class="legend"><span><b>✔</b> ≥ ' + fmt(TARGET * 100) + '% akurat</span><span><b>⚠</b> 90–98% perlu perhatian</span><span><b>✖</b> &lt; 90% tidak akurat</span><span><b>⏳</b> menunggu upload DMS</span></div></div>';
+  const cShown = D.calAll ? d.days : d.days.slice(-7), cFirst = cShown.length ? cShown[0].d : d.from, cLast = cShown.length ? cShown[cShown.length - 1].d : d.to;
+  const cal = '<div class="card" id="calcard"><h2>Akurasi per hari <span class="chip c-neu">📅 ' + cShown.length + ' hari' + (cShown.length > 1 ? ' · ' + dShort(cFirst) + ' – ' + dShort(cLast) : '') + '</span> <span class="sub">klik tanggal untuk memfilter temuan</span></h2><div class="cal' + (cShown.length <= 7 ? ' fit' : '') + '">' + cShown.map(x => { const b = x.wait && x.acc == null ? 'neu' : band(x.acc); return '<button class="day ' + b + (D.date === x.d ? ' on' : '') + '" onclick="D.date=D.date===\'' + x.d + '\'?\'\':\'' + x.d + '\';render()" aria-label="' + x.d + ' ' + BL[b] + '"><b>' + dDow(x.d) + '</b><b>' + dShort(x.d) + '</b><span class="ic">' + BI[b] + '</span><span class="pc">' + (x.acc == null ? '–' : fmt(x.acc * 100, 0) + '%') + '</span><small>' + (x.rows - x.ok) + ' temuan</small></button>'; }).join('') + '</div>' + (d.days.length > 7 ? '<div class="calt"><button class="btn sm" onclick="D.calAll=!D.calAll;render()">' + (D.calAll ? 'Hanya 7 hari terakhir' : 'Tampilkan semua ' + d.days.length + ' hari') + '</button></div>' : '') + '<div class="legend"><span><b>✔</b> ≥ ' + fmt(TARGET * 100) + '% akurat</span><span><b>⚠</b> 90–98% perlu perhatian</span><span><b>✖</b> &lt; 90% tidak akurat</span><span><b>⏳</b> menunggu upload DMS</span></div></div>';
   /* ---- temuan prioritas ---- */
   const finds = findsHtml();
   /* ---- tren ---- */
@@ -368,7 +370,7 @@ function render() {
   /* ---- detail ---- */
   const detail = '<div class="card" id="detail"><h2>Detail per part <span class="sub" id="dtCount"></span><span class="sp"></span><button class="btn sm" onclick="exportXls()">⬇ Export Excel</button></h2><div class="ctl"><div style="flex:1;min-width:180px"><label>Cari part / nama / no. dokumen</label><input style="width:100%" value="' + esc(D.q) + '" oninput="D.q=this.value;detailTable()" placeholder="cari…"></div></div><div class="seg" id="dtSeg" style="margin-top:10px"></div><div class="tw" id="dtTbl"></div>' +
     '<div class="how" style="margin-top:12px"><b>Cara membaca:</b> data dibandingkan per dealer + tanggal + Part No. (qty dijumlah). <b>✔ Sesuai</b> = scan sama dengan outbound DMS. <b>⚠ Tidak di-scan</b> = ada di DMS, tidak ada scan. <b>✖ Tidak ada di DMS</b> = di-scan keluar, tidak ada outbound. <b>▼▲ Selisih qty</b> = jumlah berbeda. <b>Selisih stok = DMS − Scan</b>: tanda <b>−</b> = potensi stok fisik kurang dari sistem (keluar fisik lebih banyak dari catatan DMS); tanda <b>+</b> = potensi stok fisik lebih (tercatat keluar di DMS tetapi tidak ter-scan). <b>⏳ Menunggu DMS</b> = outbound tanggal itu belum diupload, jadi belum dinilai. <b>🏷 Di luar DMS</b> = part Non Genuine terdaftar yang tidak ada di DMS: dicatat terpisah, tidak dihitung dalam akurasi. Jenis yang dibandingkan: transfer (PTO), penjualan counter (PSO), dan work order (RO).</div></div>';
-  A.innerHTML = ctlHtml() + hero + kpis + cal + '<div class="split">' + finds + trend + '</div>' + cause + staffT + saT + cabT + ngC + detail;
+  A.innerHTML = ctlHtml() + hero + kpis + '<div class="split"><div class="lcol">' + cal + finds + '</div>' + trend + '</div>' + cause + staffT + saT + cabT + ngC + detail;
   charts(); detailTable();
 }
 function go(id) { const e = $(id); e && e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
