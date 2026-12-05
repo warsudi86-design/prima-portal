@@ -91,6 +91,7 @@ td .sub{display:block;color:var(--mut);font-size:11.5px;font-weight:400}
 .sec{font-weight:700;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 8px}
 canvas{max-width:100%}
 .nav{display:none!important}#view{padding-bottom:28px}header.top .pill:last-child{background:#fff;color:#B91C1C;border:1.5px solid #FCA5A5;font-weight:700}
+.row .nt{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--ink);word-break:break-word}
 </style>
 </head>
 <body>
@@ -248,9 +249,9 @@ async function flushQueue(manual) {
 window.addEventListener('online', () => flushQueue()); setInterval(() => { if (queue().some(x => !x.rej)) flushQueue(); }, 20000);
 
 /* ===== data scan lokal ===== */
-function rowObj(r) { return { uid: r[0], time: r[1], part: r[2], name: r[3], qty: r[4], status: r[5], staff: r[6], master: r[7], why: r[8], date: r[9] }; }
+function rowObj(r) { return { uid: r[0], time: r[1], part: r[2], name: r[3], qty: r[4], status: r[5], staff: r[6], master: r[7], why: r[8], date: r[9], note: r[10] || '' }; }
 function setScan(uid, o) { const i = S.scans.findIndex(x => x.uid === uid); if (i >= 0) S.scans[i] = Object.assign({}, S.scans[i], o); else S.scans.unshift(o); }
-function myScans() { return S.scans.concat(queue().filter(x => x.sid === S.me.id && x.cab === S.cab && !S.scans.some(y => y.uid === x.uid)).map(x => ({ uid: x.uid, time: x.ts.slice(11, 16), part: x.part, name: x.name, qty: x.qty, status: x.rej ? 'REJECT' : 'PENDING', staff: S.me.name, msg: x.rej }))); }
+function myScans() { return S.scans.concat(queue().filter(x => x.sid === S.me.id && x.cab === S.cab && !S.scans.some(y => y.uid === x.uid)).map(x => ({ uid: x.uid, time: x.ts.slice(11, 16), part: x.part, name: x.name, qty: x.qty, status: x.rej ? 'REJECT' : 'PENDING', staff: S.me.name, msg: x.rej, note: x.note }))); }
 
 /* ===== navigasi (versi sederhana: hanya layar Scan) ===== */
 function buildNav() { }
@@ -364,7 +365,7 @@ function statTag(x) {
 }
 function scanRow(x, withBtn, showStaff) {
   const v = x.status === 'Batal';
-  return '<div class="row"><div class="tm">' + esc(x.time || '') + '</div><div class="mid"><b class="' + (v ? 'void' : '') + '">' + esc(x.part) + '</b><span>' + esc(x.name || '') + (x.master === 'Tidak' ? ' · <b style="color:var(--warn)">tidak ada di master</b>' : '') + (showStaff ? ' · ' + esc(x.staff) : '') + (v && x.why ? ' · alasan: ' + esc(x.why) : '') + (x.msg ? ' · ' + esc(x.msg) : '') + '</span>' + statTag(x) + '</div><div class="q ' + (v ? 'void' : '') + '">' + fmt(x.qty) + '</div>' +
+  return '<div class="row"><div class="tm">' + esc(x.time || '') + '</div><div class="mid"><b class="' + (v ? 'void' : '') + '">' + esc(x.part) + '</b><span>' + esc(x.name || '') + (x.master === 'Tidak' ? ' · <b style="color:var(--warn)">tidak ada di master</b>' : '') + (showStaff ? ' · ' + esc(x.staff) : '') + (v && x.why ? ' · alasan: ' + esc(x.why) : '') + (x.msg ? ' · ' + esc(x.msg) : '') + '</span>' + (x.note ? '<span class="nt">📝 ' + esc(x.note) + '</span>' : '') + statTag(x) + '</div><div class="q ' + (v ? 'void' : '') + '">' + fmt(x.qty) + '</div>' +
     (withBtn && x.status === 'OK' ? '<button class="btn sm ghost" onclick="askVoid(\'' + esc(x.uid) + '\')">Batalkan</button>' : '') + '</div>';
 }
 
