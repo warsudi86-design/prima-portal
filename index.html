@@ -524,6 +524,7 @@ const CATEGORIES = {
 /* id  : dipakai untuk statistik lokal — jangan diubah agar riwayat lama tetap terbaca
    tags: kata kunci tambahan untuk pencarian
    status: 'LIVE' | 'STABLE' | 'BARU'                                        */
+/* Menu nonaktif: beri off:true pada modul agar disembunyikan dari portal (hapus off:true untuk mengaktifkan lagi). */
 const MODULES = [
   { id:'prod_tracker', name:'Estimasi Non Warranty', cat:'service', icon:'precision_manufacturing',
     desc:'Buat estimasi biaya non warranty: jasa, sparepart, dan sublet OPL.',
@@ -601,7 +602,7 @@ const MODULES = [
 
   { id:'cro_booking', name:'CRO Booking', cat:'crm', icon:'calendar_month',
     desc:'Kelola booking dan jadwal customer relationship officer (CRO).',
-    url:'/cro-booking', status:'BARU', tags:'booking cro jadwal customer janji temu', apiUrl:null },
+    url:'/cro-booking', status:'BARU', tags:'booking cro jadwal customer janji temu', apiUrl:null, off:true },
 
   { id:'revenue', name:'Revenue Report', cat:'report', icon:'payments',
     desc:'Pantau pencapaian dan tren revenue aftersales secara berkala.',
@@ -645,7 +646,7 @@ const MODULES = [
     desc:'Kontrol barang keluar sparepart: scan bin label oleh Part Staff, cocokkan dengan outbound DMS, dan pantau akurasi harian.',
     url:'/outbound/', status:'BARU',
     tags:'outbound barang keluar scan scanner barcode bin label part staff dms akurasi selisih tidak di-scan upload dashboard', apiUrl:null },
-];
+].filter(m => !m.off);
 
 /* ════════════════════════════════════════════════════════════════
    2. STORAGE
