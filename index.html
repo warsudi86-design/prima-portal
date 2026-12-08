@@ -620,6 +620,11 @@ const MODULES = [
     desc:'Kelola pengajuan dan persetujuan transfer part antar cabang.',
     url:'/transferflow-prima', status:'BARU', tags:'transfer in out antar cabang slow dead restock approval' },
 
+  { id:'pr_control', name:'PR Control', cat:'parts', icon:'fact_check',
+    desc:'Pengajuan pembelian part cabang dengan screening Slow/Dead, persetujuan Service Manager dan Part Coordinator, lalu unduh PO Excel.',
+    url:'https://script.google.com/macros/s/AKfycbwU0KUUkRHsymdE_EyYLpj-7aKknCtrAUN6lE5dllyaT6rkn3U1fYHa6gFFWH6LDh2J/exec', status:'BARU',
+    tags:'pr purchase request po purchase order pembelian part screening slow dead stok on hand approval service manager part coordinator pengajuan', apiUrl:null },
+
   { id:'vrc', name:'Vehicle Report Card (VRC)', cat:'service', icon:'car_repair',
     desc:'Inspeksi kendaraan ICE dan EV dengan laporan digital (VRC).',
     url:'/vrc-prima', status:'BARU', tags:'vrc inspeksi kendaraan ice ev report card' },
