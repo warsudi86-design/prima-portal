@@ -513,6 +513,7 @@ function toggleSidebar(){
    ════════════════════════════════════════════════════════════════ */
 
 const CATEGORIES = {
+  clearance: { label: 'Program Slow & Dead Stock', color: '#E11D48', icon: 'sell' },
   service: { label: 'Service',        color: '#F59E0B', icon: 'handyman' },
   parts:   { label: 'Sparepart & Stok', color: '#0EA5A4', icon: 'inventory_2' },
   unit:    { label: 'Unit Kendaraan', color: '#6366F1', icon: 'directions_car' },
@@ -526,6 +527,11 @@ const CATEGORIES = {
    status: 'LIVE' | 'STABLE' | 'BARU'                                        */
 /* Menu nonaktif: beri off:true pada modul agar disembunyikan dari portal (hapus off:true untuk mengaktifkan lagi). */
 const MODULES = [
+  { id:'clearance_planner', name:'Jual Part Slow & Dead', cat:'clearance', icon:'sell',
+    desc:'Program menurunkan stok Slow & Dead: daftar kerja per cabang, harga turun bertahap otomatis, penayangan ke katalog online, persetujuan, dan insentif Service Manager.',
+    url:'https://script.google.com/macros/s/AKfycbwodSn2O4QgaGq1Ft4qq6t5wpps0xNDg_1UIwqeYdGoRUCHItfo4Fyt5cD_5PEGrWIFPw/exec', status:'BARU',
+    tags:'clearance planner slow dead stok cuci gudang diskon bertahap insentif katalog outlet harga spesial service manager part coordinator target cabang', apiUrl:null },
+
   { id:'prod_tracker', name:'Estimasi Non Warranty', cat:'service', icon:'precision_manufacturing',
     desc:'Buat estimasi biaya non warranty: jasa, sparepart, dan sublet OPL.',
     url:'/nonwarranty-estimasi', status:'LIVE', tags:'estimasi biaya opl sublet' },
