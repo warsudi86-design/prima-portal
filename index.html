@@ -310,8 +310,16 @@
       <span class="ms">notifications</span>
       <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand ring-2 ring-base"></span>
     </button>
-    <div class="w-9 h-9 rounded-full overflow-hidden border border-line ml-2 shrink-0 bg-panel2 grid place-items-center">
-      <span class="ms text-muted">person</span>
+    <div class="relative ml-2 shrink-0">
+      <button type="button" id="userChip" class="h-9 rounded-full border border-line bg-panel2 flex items-center gap-2 pl-1 pr-3 text-left" aria-haspopup="true" aria-label="Akun saya">
+        <span id="userAv" class="w-7 h-7 rounded-full grid place-items-center bg-brand text-white text-[12px] font-bold"><span class="ms text-[16px]">person</span></span>
+        <span class="hidden sm:block leading-tight min-w-0"><span id="userNm" class="block text-[12px] font-semibold truncate max-w-[130px]">Tamu</span><span id="userRl" class="block text-[10px] text-muted truncate max-w-[130px]"></span></span>
+      </button>
+      <div id="userMenu" class="hidden absolute right-0 top-11 w-56 rounded-2xl border border-line bg-panel shadow-2xl p-1.5 z-50">
+        <div class="px-3 py-2 text-[12px] text-muted border-b border-line mb-1"><b id="umNm" class="text-fg block text-[13px]"></b><span id="umRl"></span><span id="umBr" class="block"></span></div>
+        <button type="button" id="umPw" class="w-full text-left px-3 py-2 rounded-xl text-[13px] hover:bg-panel2 flex items-center gap-2"><span class="ms text-[18px]">key</span>Ganti password</button>
+        <button type="button" id="umOut" class="w-full text-left px-3 py-2 rounded-xl text-[13px] hover:bg-panel2 flex items-center gap-2 text-red-500"><span class="ms text-[18px]">logout</span>Keluar</button>
+      </div>
     </div>
   </div>
 </header>
@@ -483,6 +491,43 @@
   </div>
 </aside>
 
+<!-- ══════════ LOGIN PUSAT ══════════ -->
+<style>
+  #ossGate{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:18px;background:linear-gradient(160deg,#0F2C4C 0%,#0A1D33 60%,#06121f 100%)}
+  #ossGate.on{display:grid}
+  #ossGate .bx{width:min(400px,100%);background:#fff;color:#0F1B2D;border-radius:22px;padding:28px 26px;box-shadow:0 30px 80px -20px #000a}
+  #ossGate h2{margin:12px 0 2px;font-size:21px;font-weight:800;letter-spacing:-.02em}
+  #ossGate p.s{margin:0 0 16px;color:#64748B;font-size:13px}
+  #ossGate label{display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px}
+  #ossGate input,#ossGate select{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;background:#fff;color:#0F1B2D}
+  #ossGate input:focus,#ossGate select:focus{outline:2px solid #99F6E4;border-color:#14B8A6}
+  #ossGate .go{width:100%;margin-top:16px;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:#fff;background:#0F766E;cursor:pointer}
+  #ossGate .go:disabled{opacity:.6;cursor:wait}
+  #ossGate .lk{background:none;border:0;color:#64748B;font-size:12.5px;margin-top:12px;cursor:pointer;width:100%}
+  #ossGate .er{color:#DC2626;font-size:13px;min-height:19px;margin-top:10px}
+  #ossGate .pw{position:relative}#ossGate .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#64748B;font-size:12px;cursor:pointer;padding:6px 8px}
+</style>
+<div id="ossGate" role="dialog" aria-modal="true" aria-labelledby="ossT">
+  <form class="bx" id="ossForm" autocomplete="on">
+    <img src="/assets/img/wuling-emblem.png" alt="" style="height:38px;width:auto">
+    <h2 id="ossT">Masuk ke OSS Aftersales</h2>
+    <p class="s" id="ossS">Satu kali masuk untuk semua modul sesuai hak akses Anda.</p>
+    <div id="ossF1">
+      <label for="ossU">Username</label><input id="ossU" name="username" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="ossP">Password</label><div class="pw"><input id="ossP" name="password" type="password" autocomplete="current-password"><button type="button" id="ossEye">Lihat</button></div>
+      <div id="ossBrW" class="hidden" style="display:none"><label for="ossB">Cabang</label><select id="ossB"></select></div>
+    </div>
+    <div id="ossF2" style="display:none">
+      <label for="ossP0">Password saat ini</label><input id="ossP0" type="password" autocomplete="current-password">
+      <label for="ossP1">Password baru (min. 8 karakter)</label><input id="ossP1" type="password" autocomplete="new-password">
+      <label for="ossP2">Ulangi password baru</label><input id="ossP2" type="password" autocomplete="new-password">
+    </div>
+    <div class="er" id="ossE" role="alert"></div>
+    <button class="go" id="ossGo" type="submit">Masuk</button>
+    <button class="lk" id="ossCancel" type="button" style="display:none">Batal</button>
+  </form>
+</div>
+
 <script>
 /* ════════════════════════════════════════════════════════════════
    0. TEMA (dark/light) — konsisten dengan modul lain di hub
@@ -512,6 +557,11 @@ function toggleSidebar(){
    1. DATA — tambah / ubah modul cukup di dua objek di bawah ini
    ════════════════════════════════════════════════════════════════ */
 
+/* ── LOGIN PUSAT (OSS Auth) ──
+   Isi dengan URL /exec dari project Apps Script "OSS Auth". Selama masih 'ISI_URL_OSS_AUTH',
+   portal berjalan seperti sebelumnya (tanpa login & tanpa penyaringan menu). */
+const OSS_AUTH = '';
+
 const CATEGORIES = {
   clearance: { label: 'Program Slow & Dead Stock', color: '#E11D48', icon: 'sell' },
   service: { label: 'Service',        color: '#F59E0B', icon: 'handyman' },
@@ -519,7 +569,8 @@ const CATEGORIES = {
   unit:    { label: 'Unit Kendaraan', color: '#6366F1', icon: 'directions_car' },
   crm:     { label: 'CRM & Audit',    color: '#8B5CF6', icon: 'diversity_3' },
   report:  { label: 'Laporan',        color: '#34D399', icon: 'monitoring' },
-  sop:     { label: 'Panduan & SOP',  color: '#6366F1', icon: 'menu_book' }
+  sop:     { label: 'Panduan & SOP',  color: '#6366F1', icon: 'menu_book' },
+  admin:   { label: 'Administrasi',   color: '#64748B', icon: 'admin_panel_settings' }
 };
 
 /* id  : dipakai untuk statistik lokal — jangan diubah agar riwayat lama tetap terbaca
@@ -657,6 +708,10 @@ const MODULES = [
     desc:'Kontrol barang keluar sparepart: scan bin label oleh Part Staff, cocokkan dengan outbound DMS, dan pantau akurasi harian.',
     url:'/outbound/', status:'BARU',
     tags:'outbound barang keluar scan scanner barcode bin label part staff dms akurasi selisih tidak di-scan upload dashboard', apiUrl:null },
+
+  { id:'oss_akses', name:'Pengaturan Akses', cat:'admin', icon:'admin_panel_settings',
+    desc:'Atur siapa boleh membuka modul dan menu apa, kelola pengguna, role, dan cabang. Khusus Super Admin.',
+    url:OSS_AUTH, status:'BARU', tags:'akses hak user pengguna role login password otorisasi menu' }
 ].filter(m => !m.off);
 
 /* ════════════════════════════════════════════════════════════════
@@ -953,6 +1008,7 @@ function closeNotif(){ $('#notif-panel').classList.remove('open'); $('#notif-ove
 function openModule(id){
   const m = MODULES.find(x => x.id === id);
   if (!m) return;
+  CUR_MODULE = id;
   const c = CATEGORIES[m.cat];
   $('#moduleViewTitle').textContent = m.name;
   $('#moduleViewIcon').textContent = m.icon;
@@ -984,6 +1040,7 @@ function showDashboard(){
   $('#moduleView').classList.add('hidden');
   $('#moduleView').classList.remove('flex');
   $('#dashboardView').classList.remove('hidden');
+  CUR_MODULE = null;
   $('#moduleFrame').src = 'about:blank';
 }
 
@@ -1050,16 +1107,135 @@ function applyNotifDots(){
   sb.addEventListener('mouseleave', () => document.body.classList.remove('sidebar-peek'));
 })();
 
+
+/* ═══════════════════════════════════════════════════════
+   LOGIN PUSAT (OSS Auth) — satu login untuk semua modul
+   ═══════════════════════════════════════════════════════ */
+const OSS = { on: !!OSS_AUTH && OSS_AUTH.indexOf('ISI_') !== 0, tok: '', user: null, access: null, mode: 'login', booted: false, done: null };
+const K_OSS = 'oss_m';
+let CUR_MODULE = null;
+
+function ossCall(body) {
+  return fetch(OSS_AUTH, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(r => r.json(), () => { throw new Error('Tidak dapat terhubung ke server login. Periksa koneksi internet.'); })
+    .then(j => { if (!j.ok) throw new Error(j.error || 'Gagal'); return j.data; });
+}
+function ossLogout() { try { localStorage.removeItem(K_OSS); } catch (e) {} location.reload(); }
+function ossGate(done) {
+  if (!OSS.on) { const i = MODULES.findIndex(m => m.id === 'oss_akses'); if (i >= 0) MODULES.splice(i, 1); done(); return; }
+  OSS.done = done;
+  let t = ''; try { t = localStorage.getItem(K_OSS) || ''; } catch (e) {}
+  if (!t) { ossShow('login'); return; }
+  ossCall({ a: 'me', token: t }).then(d => { OSS.tok = t; ossReady(d); }).catch(() => { try { localStorage.removeItem(K_OSS); } catch (e) {} ossShow('login'); });
+}
+function ossReady(d) {
+  OSS.user = d.user; OSS.access = d.access;
+  if (d.user.mustChange) { ossShow('chpw', true); return; }
+  $('#ossGate').classList.remove('on');
+  ossChip();
+  if (!OSS.booted) {
+    OSS.booted = true;
+    for (let i = MODULES.length - 1; i >= 0; i--) if (!OSS.access[MODULES[i].id]) MODULES.splice(i, 1);
+    OSS.done();
+  }
+}
+function ossChip() {
+  const u = OSS.user; if (!u) return;
+  $('#userNm').textContent = u.name; $('#userRl').textContent = u.roleLabel + (u.branch ? ' · ' + u.branch : '');
+  $('#userAv').textContent = (u.name || '?').trim().charAt(0).toUpperCase();
+  $('#umNm').textContent = u.name; $('#umRl').textContent = u.roleLabel; $('#umBr').textContent = u.branch || 'Semua cabang';
+}
+function ossShow(mode, forced) {
+  OSS.mode = mode;
+  $('#ossGate').classList.add('on');
+  $('#ossF1').style.display = mode === 'login' ? '' : 'none';
+  $('#ossF2').style.display = mode === 'chpw' ? '' : 'none';
+  $('#ossT').textContent = mode === 'login' ? 'Masuk ke OSS Aftersales' : (forced ? 'Buat password baru' : 'Ganti password');
+  $('#ossS').textContent = mode === 'login' ? 'Satu kali masuk untuk semua modul sesuai hak akses Anda. Lupa password? Hubungi Super Admin.' : (forced ? 'Password awal harus diganti sebelum melanjutkan.' : 'Gunakan minimal 8 karakter.');
+  $('#ossGo').textContent = mode === 'login' ? 'Masuk' : 'Simpan password';
+  $('#ossCancel').style.display = (mode === 'chpw' && !forced) ? '' : 'none';
+  $('#ossE').textContent = '';
+  setTimeout(() => { const f = mode === 'login' ? $('#ossU') : $('#ossP0'); if (f) f.focus(); }, 30);
+}
+$('#ossEye').addEventListener('click', () => { const i = $('#ossP'); i.type = i.type === 'password' ? 'text' : 'password'; $('#ossEye').textContent = i.type === 'password' ? 'Lihat' : 'Sembunyi'; });
+$('#ossCancel').addEventListener('click', () => $('#ossGate').classList.remove('on'));
+$('#ossForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const go = $('#ossGo'), er = $('#ossE'); go.disabled = true; er.textContent = '';
+  try {
+    if (OSS.mode === 'login') {
+      const brVisible = $('#ossBrW').style.display !== 'none';
+      const r = await ossCall({ a: 'login', username: $('#ossU').value.trim(), password: $('#ossP').value, branch: brVisible ? $('#ossB').value : '' });
+      if (r.needBranch) {
+        $('#ossB').innerHTML = r.branches.map(b => '<option>' + String(b).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '</option>').join('');
+        $('#ossBrW').style.display = ''; er.textContent = 'Akun Anda memiliki beberapa cabang. Pilih cabang lalu tekan Masuk.'; return;
+      }
+      OSS.tok = r.token; try { localStorage.setItem(K_OSS, r.token); } catch (x) {}
+      $('#ossP').value = ''; ossReady(r);
+    } else {
+      const a = $('#ossP0').value, b = $('#ossP1').value, c = $('#ossP2').value;
+      if (b.length < 8) throw new Error('Password baru minimal 8 karakter.');
+      if (b !== c) throw new Error('Ulangi password baru dengan isian yang sama.');
+      await ossCall({ a: 'chpw', token: OSS.tok, oldPassword: a, newPassword: b });
+      ['#ossP0', '#ossP1', '#ossP2'].forEach(s => $(s).value = '');
+      OSS.user.mustChange = false; ossReady({ user: OSS.user, access: OSS.access });
+    }
+  } catch (x) {
+    if (x.message === 'SESSION_EXPIRED') { ossLogout(); return; }
+    er.textContent = x.message;
+  } finally { go.disabled = false; }
+});
+/* menu akun */
+document.addEventListener('click', e => {
+  const chip = e.target.closest('#userChip');
+  const menu = $('#userMenu');
+  if (chip) { if (OSS.on) menu.classList.toggle('hidden'); return; }
+  if (e.target.closest('#umPw')) { menu.classList.add('hidden'); ossShow('chpw', false); return; }
+  if (e.target.closest('#umOut')) { ossLogout(); return; }
+  if (!e.target.closest('#userMenu')) menu.classList.add('hidden');
+});
+
+/* serah-terima token ke modul: modul meminta (postMessage), portal menjawab dengan token sekali pakai 5 menit */
+function ossOriginOk(o) { return o === location.origin || o === 'https://script.google.com' || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o); }
+window.addEventListener('message', async ev => {
+  const d = ev.data;
+  if (!d || d.oss !== 'need' || !OSS.on || !OSS.tok) return;
+  if (!ossOriginOk(ev.origin) || !CUR_MODULE || d.module !== CUR_MODULE) return;
+  try {
+    const r = await ossCall({ a: 'launch', token: OSS.tok, module: d.module });
+    ev.source.postMessage({ oss: 'token', module: d.module, token: r.token }, ev.origin);
+  } catch (x) {
+    if (x.message === 'SESSION_EXPIRED') { ossLogout(); return; }
+    try { ev.source.postMessage({ oss: 'denied', module: d.module, error: x.message }, ev.origin); } catch (y) {}
+  }
+});
+/* buka di tab baru: bawa token lewat ?sso= */
+document.addEventListener('click', async e => {
+  const a = e.target.closest('#moduleViewNewTab');
+  if (!a || !OSS.on || !OSS.tok || !CUR_MODULE) return;
+  e.preventDefault();
+  const m = MODULES.find(x => x.id === CUR_MODULE); if (!m) return;
+  const w = window.open('about:blank', '_blank');
+  try {
+    const r = await ossCall({ a: 'launch', token: OSS.tok, module: CUR_MODULE });
+    const u = new URL(m.url, location.href); u.searchParams.set('sso', r.token);
+    if (w) w.location.href = u.toString(); else location.href = u.toString();
+  } catch (x) { if (w) w.close(); if (x.message === 'SESSION_EXPIRED') ossLogout(); else alert(x.message); }
+});
+
 /* init */
 $('#year').textContent = new Date().getFullYear();
 greet(); tick(); setInterval(tick, 1000);
-renderFilters();
-renderGrid();
-renderStats();
-renderActivity();
-setInterval(renderActivity, 60000);
-checkModuleUpdates();
-setInterval(checkModuleUpdates, 5 * 60000);
+function bootPortal() {
+  renderFilters();
+  renderGrid();
+  renderStats();
+  renderActivity();
+  setInterval(renderActivity, 60000);
+  checkModuleUpdates();
+  setInterval(checkModuleUpdates, 5 * 60000);
+}
+ossGate(bootPortal);
 </script>
 </body>
 </html>
