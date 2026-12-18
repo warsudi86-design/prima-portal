@@ -10,9 +10,51 @@ main{max-width:720px;margin:-18px auto 40px;padding:0 14px;display:grid;gap:12px
 a.c{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(20,30,60,.06),0 6px 16px rgba(20,30,60,.05)}
 a.c:hover{border-color:var(--p)}a.c .i{font-size:32px}a.c b{display:block;font-size:17px}a.c span{color:var(--mut);font-size:13.5px}a.c em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--p);white-space:nowrap}
 </style></head><body>
-<header><h1>Outbound Control</h1><p>Kontrol barang keluar sparepart: scan Part Staff vs outbound DMS</p></header>
+<header><h1>Outbound Control</h1><p>Kontrol barang keluar sparepart: scan Part Staff vs outbound DMS</p><p id="who" style="font-size:13px;opacity:.85"></p></header>
 <main>
-<a class="c" href="scanner.html"><div class="i">📷</div><div><b>Scanner Barang Keluar</b><span>Scan label bin box di HP, isi qty, simpan.</span></div><em>PART STAFF</em></a>
-<a class="c" href="dashboard.html"><div class="i">📊</div><div><b>Dashboard Akurasi</b><span>Temuan selisih scan vs outbound DMS, tren, performa tim.</span></div><em>SM · PART STAFF</em></a>
-<a class="c" href="upload.html"><div class="i">⬆️</div><div><b>Upload Outbound DMS</b><span>Unggah file outbound DMS di akhir shift.</span></div><em>SM · ADMIN</em></a>
-</main></body></html>
+<a class="c" href="scanner.html" data-need="scanView,scanAll"><div class="i">📷</div><div><b>Scanner Barang Keluar</b><span>Scan label bin box di HP, isi qty, simpan.</span></div><em>PART STAFF</em></a>
+<a class="c" href="dashboard.html" data-need="dash"><div class="i">📊</div><div><b>Dashboard Akurasi</b><span>Temuan selisih scan vs outbound DMS, tren, performa tim.</span></div><em>SM · PART STAFF</em></a>
+<a class="c" href="upload.html" data-need="uploadView,upload"><div class="i">⬆️</div><div><b>Upload Outbound DMS</b><span>Unggah file outbound DMS di akhir shift.</span></div><em>SM · ADMIN</em></a>
+<p id="note" style="margin:4px 2px;color:var(--mut);font-size:13.5px" hidden></p>
+</main>
+<script>
+/* Menu hanya menampilkan halaman yang boleh dibuka akun ini (hak dari OSS Auth). Pembatasan sebenarnya tetap di server. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzk6jwK9vKtM9dXMvg7IQVzlPRjIXacq8PFwWVifyO-qyzeobW8x1Kj09bpAon5gxB7Hg/exec';
+/* ===== login pusat (OSS Aftersales) =====
+   Tidak ada password di halaman ini. Portal menyerahkan token sekali pakai (postMessage di iframe, atau ?sso= di tab baru);
+   server memeriksanya dan membalas token sesi. Hak (menu, "Lihat saja") ditentukan server dan ditegakkan di server. */
+const SSO_MOD = 'outbound_control', ASAL_PORTAL = ['https://prima-afs.com', 'https://www.prima-afs.com'];
+function paramSso() { try { return new URLSearchParams(location.search).get('sso') || ''; } catch (e) { return ''; } }
+function ambilTokenSso(ms) {
+  return new Promise(function (res) {
+    const q = paramSso();
+    if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } res(q); return; }   // token tidak dibiarkan di address bar
+    if (window.top === window) { res(''); return; }
+    let t; const on = function (ev) {
+      const d = ev.data; if (!d || d.oss !== 'token' || d.module !== SSO_MOD) return;
+      if (ev.origin !== location.origin && ASAL_PORTAL.indexOf(ev.origin) < 0) return;
+      window.removeEventListener('message', on); clearTimeout(t); res(d.token || '');
+    };
+    window.addEventListener('message', on);
+    t = setTimeout(function () { window.removeEventListener('message', on); res(''); }, ms);
+    try { window.top.postMessage({ oss: 'need', module: SSO_MOD }, '*'); } catch (e) { clearTimeout(t); res(''); }
+  });
+}
+
+const KEYS = { scanner: 'oc_sess', dashboard: 'od_sess', upload: 'ou_sess' };
+(async function () {
+  const tok = await ambilTokenSso(2500); if (!tok) return;
+  try {
+    const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'loginSSO', a: { sso: tok }, t: '' }) })).json();
+    const note = document.getElementById('note');
+    if (!r.ok) { note.textContent = r.msg; note.hidden = false; return; }
+    const c = r.me.can || {}; let n = 0;
+    document.querySelectorAll('a.c[data-need]').forEach(function (a) { const ok = a.dataset.need.split(',').some(function (k) { return c[k]; }); if (ok) n++; else a.remove(); });
+    document.getElementById('who').textContent = r.me.name + ' \u00b7 ' + r.me.role + (r.cabName ? ' \u00b7 ' + r.cabName : '');
+    if (!n) { note.textContent = 'Akun Anda belum diberi menu apa pun di Outbound Control. Hubungi admin.'; note.hidden = false; }
+    /* sesi dibagikan ke tiap halaman (dipakai bila dibuka di tab baru, tanpa portal) */
+    const s = JSON.stringify({ token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, cabList: r.cabList || [], at: Date.now(), ttl: r.ttl });
+    Object.keys(KEYS).forEach(function (k) { try { localStorage.setItem(KEYS[k], s); } catch (e) { } });
+  } catch (e) { }
+})();
+</script></body></html>
