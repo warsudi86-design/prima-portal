@@ -177,7 +177,7 @@ tr:last-child td{border-bottom:0}
 <body>
 <div id="login"><div class="lg"><h1>Outbound Control</h1><p>Dashboard akurasi barang keluar sparepart</p><div id="lgBody"></div></div></div>
 <div id="main" hidden>
-  <header class="top"><div><h1>📊 Dashboard Akurasi Barang Keluar</h1><small id="hUser">–</small></div><div class="sp"></div><button class="btn sm" onclick="load(true)">↻ Muat ulang</button><button class="btn sm" onclick="logout()">Keluar</button></header>
+  <header class="top"><div><h1>📊 Dashboard Akurasi Barang Keluar</h1><small id="hUser">–</small></div><div class="sp"></div><button class="btn sm" onclick="load(true)">↻ Muat ulang</button><button class="btn sm" id="btnKeluar" onclick="logout()">Keluar</button></header>
   <div class="wrap" id="app"></div>
 </div>
 <div id="toast"></div>
@@ -226,17 +226,70 @@ async function api(fn, a, o) {
     if (j && j.code === 'SESSION' && fn !== 'login') sessionEnded(j.msg); return j;
   } finally { clearTimeout(to); }
 }
-function sessionEnded(msg) { if (!S.token) return; S.token = ''; LS.del(SESSION_KEY); $('main').hidden = true; $('login').hidden = false; showLogin(msg || 'Sesi berakhir. Silakan masuk lagi.'); }
+function sessionEnded(msg) { if (!S.token) return; S.token = ''; LS.del(SESSION_KEY); initLogin(msg || 'Sesi berakhir. Silakan masuk lagi.'); }
 
 /* ===================== login ===================== */
-async function initLogin() {
-  $('lgBody').innerHTML = '<div class="spin"></div>';
-  if (!window.OC_API && /PASTE_API_URL/.test(API_URL)) { $('lgBody').innerHTML = '<div class="err">URL web app belum diisi. Isi file config.js dengan URL /exec dari Apps Script.</div>'; return; }
-  try { let r = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); r = await r.json(); if (!r.ok) throw 0; S.boot0 = r; showLogin(); }
-  catch (e) { $('lgBody').innerHTML = '<div class="err">Tidak bisa menghubungi server.</div><button class="btn p big" onclick="initLogin()">Coba lagi</button>'; }
+/* ===== login pusat (OSS Aftersales) =====
+   Tidak ada password di halaman ini. Portal menyerahkan token sekali pakai (postMessage di iframe, atau ?sso= di tab baru);
+   server memeriksanya dan membalas token sesi. Hak (menu, "Lihat saja") ditentukan server dan ditegakkan di server. */
+const SSO_MOD = 'outbound_control', ASAL_PORTAL = ['https://prima-afs.com', 'https://www.prima-afs.com'];
+function paramSso() { try { return new URLSearchParams(location.search).get('sso') || ''; } catch (e) { return ''; } }
+function ambilTokenSso(ms) {
+  return new Promise(function (res) {
+    const q = paramSso();
+    if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } res(q); return; }   // token tidak dibiarkan di address bar
+    if (window.top === window) { res(''); return; }
+    let t; const on = function (ev) {
+      const d = ev.data; if (!d || d.oss !== 'token' || d.module !== SSO_MOD) return;
+      if (ev.origin !== location.origin && ASAL_PORTAL.indexOf(ev.origin) < 0) return;
+      window.removeEventListener('message', on); clearTimeout(t); res(d.token || '');
+    };
+    window.addEventListener('message', on);
+    t = setTimeout(function () { window.removeEventListener('message', on); res(''); }, ms);
+    try { window.top.postMessage({ oss: 'need', module: SSO_MOD }, '*'); } catch (e) { clearTimeout(t); res(''); }
+  });
+}
+
+let LGBUSY = false;
+function applyInfo(i) {
+  S.me = i.me; D.cab = D.cab || i.cab; D.cabName = i.cabName; S.cabList = i.cabList || [];
+  if (!S.boot0 || S.boot0.mode !== 'dua' || !(S.boot0.cabs || []).length) S.boot0 = { ok: true, today: i.today, cabs: i.cabList || [], staff: [] }; else S.boot0.today = i.today;
+  const s = LS.get(SESSION_KEY, null); if (s) { s.me = S.me; s.cab = D.cab; s.cabName = D.cabName; s.cabList = S.cabList; LS.set(SESSION_KEY, s); }
+}
+async function trySso(tok) {
+  try {
+    const r = await api('loginSSO', { sso: tok });
+    if (!r.ok) return { msg: r.msg };
+    S.token = r.token; S.me = r.me; D.cab = r.cab; D.cabName = r.cabName; S.cabList = r.cabList || [];
+    S.boot0 = { ok: true, today: r.today, cabs: r.cabList || [], staff: [] };
+    LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, cabList: S.cabList, at: Date.now(), ttl: r.ttl });
+    return { ok: true };
+  } catch (e) { return { net: !!e.net, msg: e.message }; }
+}
+function showGate(msg) {
+  $('lgBody').innerHTML = (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
+    '<p style="margin:12px 0 0">Dashboard dibuka lewat <b>portal OSS Aftersales</b>. Masuk sekali di portal, lalu pilih modul <b>Outbound Control</b>.</p>' +
+    '<a class="btn p big" style="display:block;text-align:center;text-decoration:none" href="https://prima-afs.com" target="_top">Buka portal OSS Aftersales</a><button class="btn big" onclick="initLogin()">Coba lagi</button>';
+}
+async function initLogin(msg, skipSso) {
+  if (LGBUSY) return; LGBUSY = true;
+  try {
+    $('main').hidden = true; $('login').hidden = false;
+    $('lgBody').innerHTML = '<div class="spin"></div>';
+    if (!window.OC_API && /PASTE_API_URL/.test(API_URL)) { $('lgBody').innerHTML = '<div class="err">URL web app belum diisi.</div>'; return; }
+    if (!skipSso) {
+      const tok = await ambilTokenSso(3500);
+      if (tok) { const x = await trySso(tok); if (x.ok) { enter(); return; } msg = x.msg || msg; }
+    }
+    let b = null;
+    try { let r = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); b = await r.json(); if (!b.ok) b = null; } catch (e) { b = null; }
+    if (b && b.mode === 'dua') { S.boot0 = b; showLogin(msg); return; }
+    if (b) { showGate(msg); return; }
+    $('lgBody').innerHTML = '<div class="err">Tidak bisa menghubungi server.</div><button class="btn p big" onclick="initLogin()">Coba lagi</button>';
+  } finally { LGBUSY = false; }
 }
 function showLogin(msg) {
-  const b = S.boot0; if (!b) { initLogin(); return; } const last = LS.get('od_last', {});
+  const b = S.boot0; if (!b) { initLogin(msg); return; } const last = LS.get('od_last', {});
   const nm = c => { const f = b.cabs.find(x => x.code === c); return f && f.name ? f.name : 'Cabang ' + c; };
   const l = b.staff.filter(s => true).sort((x, y) => (x.role === 'Admin' ? 0 : 1) - (y.role === 'Admin' ? 0 : 1) || x.name.localeCompare(y.name));
   $('lgBody').innerHTML = (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
@@ -252,17 +305,32 @@ async function doLogin() {
   $('lgBtn').disabled = true; $('lgBtn').textContent = 'Memeriksa…';
   try {
     const r = await api('login', { id, pin, cab }); if (!r.ok) { er.textContent = r.msg; $('pin').value = ''; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; return; }
-    S.token = r.token; S.me = r.me; D.cab = r.cab; D.cabName = r.cabName; LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, at: Date.now(), ttl: r.ttl }); LS.set('od_last', { id, cab }); enter();
+    S.token = r.token; S.me = r.me; D.cab = r.cab; D.cabName = r.cabName; S.cabList = r.cabList || []; LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, cabList: S.cabList, at: Date.now(), ttl: r.ttl }); LS.set('od_last', { id, cab }); enter();
   } catch (e) { er.textContent = e.message; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; }
 }
-async function resume() { const s = LS.get(SESSION_KEY, null); if (s && s.token && Date.now() - s.at < (s.ttl || 21600) * 1000 - 60000) { S.token = s.token; S.me = s.me; D.cab = s.cab; D.cabName = s.cabName; try { const b = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); S.boot0 = await b.json(); } catch (e) { } enter(); return; } initLogin(); }
-async function logout() { try { await api('logout', {}, { timeout: 6000 }); } catch (e) { } S.token = ''; LS.del(SESSION_KEY); destroyCharts(); $('main').hidden = true; $('login').hidden = false; S.boot0 ? showLogin() : initLogin(); }
+async function resume() {
+  let msg = ''; const tok = await ambilTokenSso(3500);
+  if (tok) { const x = await trySso(tok); if (x.ok) { enter(); return; } if (!x.net) msg = x.msg; }
+  if (!msg) {
+    const s = LS.get(SESSION_KEY, null);
+    if (s && s.token && Date.now() - s.at < (s.ttl || 21600) * 1000 - 60000) {
+      S.token = s.token; S.me = s.me; D.cab = s.cab; D.cabName = s.cabName; S.cabList = s.cabList || [];
+      try { const i = await api('info', {}); if (i && i.ok) { applyInfo(i); enter(); return; } if (i && i.code === 'SESSION') return; msg = (i && i.msg) || ''; }
+      catch (e) { if (e.net) { S.boot0 = { ok: true, today: '', cabs: S.cabList, staff: [] }; enter(); return; } msg = e.message; }
+    }
+  }
+  initLogin(msg, true);
+}
+async function logout() { if (S.me && S.me.sso) return; try { await api('logout', {}, { timeout: 6000 }); } catch (e) { } S.token = ''; LS.del(SESSION_KEY); destroyCharts(); initLogin(); }
 function cabLabel(c) { const f = S.boot0 && S.boot0.cabs.find(x => x.code === c); return f && f.name ? f.name + ' (' + c + ')' : 'Cabang ' + c; }
 function myCabs() { return S.me.cabs.includes('*') ? (S.boot0 ? S.boot0.cabs.map(c => c.code) : [D.cab]) : S.me.cabs; }
-const canEdit = () => S.me.role !== 'Part Staff';
+/* hak dari server (menu OSS Auth), ditegakkan juga di server */
+const CAN = () => (S.me && S.me.can) || {};
+const canEdit = () => !!CAN().res;                     // isi keterangan selisih (menu "resolusi")
+const canNg = () => !!CAN().ng, canNgView = () => !!CAN().ngView, canResView = () => !!(CAN().res || CAN().resView);
 
 async function enter() {
-  $('login').hidden = true; $('main').hidden = false; $('hUser').textContent = S.me.name + ' · ' + S.me.role;
+  $('login').hidden = true; $('main').hidden = false; $('hUser').textContent = S.me.name + ' · ' + S.me.role; $('btnKeluar').hidden = !!S.me.sso;
   D.today = (S.boot0 && S.boot0.today) || new Date().toISOString().slice(0, 10); D.to = D.today; D.from = addD(D.today, -6); D.preset = 7; D.f = 'ISSUE'; D.date = ''; D.q = ''; D.all = false; D.ff = ''; D.sel = {}; D.fi = -1; D.pg = {}; D.pg = {};
   load();
 }
@@ -380,9 +448,9 @@ function render() {
   const admin = S.me.cabs.includes('*'), cabOpts = (admin ? '<option value="*">Semua dealer</option>' : '') + myCabs().map(c => '<option value="' + esc(c) + '" ' + (c === D.cab ? 'selected' : '') + '>' + esc(cabLabel(c)) + '</option>').join('');
   D.ngOpts = cabOpts;
   const ngFilt = () => { const q = (D.ngq || '').trim().toLowerCase(); return (d.ng || []).filter(n => !q || (n.p + ' ' + (n.n || '') + ' ' + (n.note || '')).toLowerCase().includes(q)); };
-  BLD.ng = () => '<div class="tw"><table><thead><tr><th class="l">Part No.</th><th class="l">Nama</th><th class="l">Dealer</th><th class="l">Catatan</th><th class="l">Didaftarkan</th><th></th></tr></thead><tbody>' + (ngFilt().length ? pgs('ng', ngFilt()).map(n => '<tr><td class="l"><b>' + esc(n.p) + '</b></td><td class="l">' + esc(n.n || '–') + '</td><td class="l">' + (n.cab === '*' ? 'Semua dealer' : esc(cabLabel(n.cab))) + '</td><td class="l" style="white-space:normal">' + esc(n.note || '–') + '</td><td class="l">' + esc(n.by) + '<span class="sub">' + esc(n.at.slice(0, 16)) + '</span></td><td><button class="btn sm" onclick="ngDelUi(\'' + esc(n.cab) + '\',\'' + esc(n.p).replace(/'/g, '') + '\')">Cabut</button></td></tr>').join('') : '<tr><td class="l" colspan="6"><div class="empty">' + ((d.ng || []).length ? 'Tidak ada part yang cocok dengan pencarian.' : 'Belum ada part Non Genuine terdaftar.') + '</div></td></tr>') + '</tbody></table></div>' + pgr('ng', ngFilt().length);
-  const ngC = !canEdit() ? '' : '<div class="card" id="ngcard"><h2>Daftar Non Genuine <span class="sub">part di luar DMS · tidak dihitung dalam akurasi, tetap tercatat</span>' + xb('ng') + '</h2><div class="lead">Daftarkan part yang memang tidak pernah ada di DMS (non genuine / aftermarket). Setiap pendaftaran dan pencabutan tercatat siapa dan kapan. Kartu “Non Genuine” di atas menampilkan jumlah pcs yang keluar.</div>' +
-    '<div class="ctl"><div style="flex:1;min-width:200px"><label>Cari part terdaftar</label><input id="ngQ" style="width:100%" type="search" placeholder="cari Part No. / nama / catatan…" value="' + esc(D.ngq || '') + '" oninput="ngSearch(this.value)"></div><button class="btn p" onclick="ngOpen()">＋ Tambah Part</button></div><div id="tb_ng">' + BLD.ng() + '</div></div>';
+  BLD.ng = () => '<div class="tw"><table><thead><tr><th class="l">Part No.</th><th class="l">Nama</th><th class="l">Dealer</th><th class="l">Catatan</th><th class="l">Didaftarkan</th><th></th></tr></thead><tbody>' + (ngFilt().length ? pgs('ng', ngFilt()).map(n => '<tr><td class="l"><b>' + esc(n.p) + '</b></td><td class="l">' + esc(n.n || '–') + '</td><td class="l">' + (n.cab === '*' ? 'Semua dealer' : esc(cabLabel(n.cab))) + '</td><td class="l" style="white-space:normal">' + esc(n.note || '–') + '</td><td class="l">' + esc(n.by) + '<span class="sub">' + esc(n.at.slice(0, 16)) + '</span></td><td>' + (canNg() ? '<button class="btn sm" onclick="ngDelUi(\'' + esc(n.cab) + '\',\'' + esc(n.p).replace(/'/g, '') + '\')">Cabut</button>' : '') + '</td></tr>').join('') : '<tr><td class="l" colspan="6"><div class="empty">' + ((d.ng || []).length ? 'Tidak ada part yang cocok dengan pencarian.' : 'Belum ada part Non Genuine terdaftar.') + '</div></td></tr>') + '</tbody></table></div>' + pgr('ng', ngFilt().length);
+  const ngC = !canNgView() ? '' : '<div class="card" id="ngcard"><h2>Daftar Non Genuine <span class="sub">part di luar DMS · tidak dihitung dalam akurasi, tetap tercatat</span>' + xb('ng') + '</h2><div class="lead">Daftarkan part yang memang tidak pernah ada di DMS (non genuine / aftermarket). Setiap pendaftaran dan pencabutan tercatat siapa dan kapan. Kartu “Non Genuine” di atas menampilkan jumlah pcs yang keluar.</div>' +
+    '<div class="ctl"><div style="flex:1;min-width:200px"><label>Cari part terdaftar</label><input id="ngQ" style="width:100%" type="search" placeholder="cari Part No. / nama / catatan…" value="' + esc(D.ngq || '') + '" oninput="ngSearch(this.value)"></div>' + (canNg() ? '<button class="btn p" onclick="ngOpen()">＋ Tambah Part</button>' : '') + '</div><div id="tb_ng">' + BLD.ng() + '</div></div>';
   /* ---- detail ---- */
   const detail = '<div class="card" id="detail"><h2>Detail per part <span class="sub" id="dtCount"></span><span class="sp"></span><button class="btn sm" onclick="exportXls()">⬇ Excel</button></h2><div class="ctl"><div style="flex:1;min-width:180px"><label>Cari part / nama / no. dokumen</label><input style="width:100%" value="' + esc(D.q) + '" oninput="D.q=this.value;detailTable()" placeholder="cari…"></div></div><div class="lead" id="dtSum" style="margin:8px 0 0"></div><div class="seg" id="dtSeg" style="margin-top:10px"></div><div id="dtTbl"></div>' +
     '<div class="how" style="margin-top:12px"><b>Cara membaca:</b> data dibandingkan per dealer + tanggal + Part No. (qty dijumlah). <b>✔ Sesuai</b> = scan sama dengan outbound DMS. <b>⚠ Tidak di-scan</b> = ada di DMS, tidak ada scan. <b>✖ Tidak ada di DMS</b> = di-scan keluar, tidak ada outbound. <b>▼▲ Selisih qty</b> = jumlah berbeda. <b>Selisih stok = DMS − Scan</b>: tanda <b>−</b> = potensi stok fisik kurang dari sistem (keluar fisik lebih banyak dari catatan DMS); tanda <b>+</b> = potensi stok fisik lebih (tercatat keluar di DMS tetapi tidak ter-scan). <b>⏳ Menunggu DMS</b> = outbound tanggal itu belum diupload, jadi belum dinilai. <b>🏷 Di luar DMS</b> = part Non Genuine terdaftar yang tidak ada di DMS: dicatat terpisah, tidak dihitung dalam akurasi. Jenis yang dibandingkan: transfer (PTO), penjualan counter (PSO), dan work order (RO).</div></div>';
@@ -499,7 +567,7 @@ function invest(i) {
   if (!cl.length) cl.push(['', 'Tidak ada hal yang perlu ditindaklanjuti.']);
   const sT = sc.length ? '<div class="tw"><table><thead><tr><th class="l">Jam</th><th class="l">Part Staff</th><th class="l">Catatan (No. RO / PSO)</th><th>Qty</th></tr></thead><tbody>' + sc.map(r => '<tr><td class="l">' + esc(r.t || '–') + '</td><td class="l">' + esc(r.by) + '</td><td class="l" style="white-space:normal">' + (r.n ? esc(r.n) : '<span style="color:var(--mut)">–</span>') + '</td><td>' + fmt(r.q) + '</td></tr>').join('') + '</tbody><tfoot><tr><td class="l" colspan="3">Total scan</td><td>' + fmt(sSc) + '</td></tr></tfoot></table></div>' : '<div class="empty" style="padding:10px">Tidak ada scan pada tanggal ini.</div>';
   const oT = ol.length ? '<div class="tw"><table><thead><tr><th class="l">No. dokumen</th><th class="l">Jenis</th><th class="l">Dibuat oleh</th><th class="l">No. WO</th><th>Qty</th></tr></thead><tbody>' + ol.map(r => '<tr><td class="l">' + esc(r.doc) + '</td><td class="l">' + esc(r.tp || '–') + '</td><td class="l">' + esc(r.by) + '</td><td class="l">' + esc(r.wo || '–') + '</td><td>' + fmt(r.q) + '</td></tr>').join('') + '</tbody><tfoot><tr><td class="l" colspan="4">Total outbound DMS</td><td>' + fmt(sOl) + '</td></tr></tfoot></table></div>' : '<div class="empty" style="padding:10px">' + (x.st === 'WAIT' ? 'Outbound DMS belum diupload.' : 'Tidak ada dokumen DMS untuk part ini.') + '</div>';
-  let foot; const ngBtn = (canEdit() && x.st === 'NODMS') ? '<div class="row"><button class="btn sm" onclick="invNg(' + i + ')">🏷 Daftarkan sebagai Non Genuine</button><span class="fm" style="align-self:center;color:var(--mut)">Part ini tidak akan dihitung lagi dalam akurasi, tetapi tetap tercatat.</span></div>' : '';
+  let foot; const ngBtn = (canNg() && x.st === 'NODMS') ? '<div class="row"><button class="btn sm" onclick="invNg(' + i + ')">🏷 Daftarkan sebagai Non Genuine</button><span class="fm" style="align-self:center;color:var(--mut)">Part ini tidak akan dihitung lagi dalam akurasi, tetapi tetap tercatat.</span></div>' : '';
   if (canEdit() && !NOISS[x.st]) {
     const o = '<option value="">— pilih keterangan —</option>' + Object.keys(D.data.resCodes).map(k => '<option value="' + k + '" ' + (x.res && x.res.code === k ? 'selected' : '') + '>' + esc(D.data.resCodes[k]) + '</option>').join('');
     foot = '<h4>Keterangan SM</h4><div class="row"><select id="ivc">' + o + '</select><input id="ivn" style="flex:1;min-width:180px" placeholder="catatan (wajib bila “Lainnya”)" value="' + esc(x.res ? x.res.note : '') + '"><button class="btn p" onclick="invSave(' + i + ')">Simpan</button></div>' + ngBtn + (x.res ? '<div class="fm" style="margin-top:6px">✔ tersimpan oleh ' + esc(x.res.by) + ' · ' + esc(x.res.at.slice(5, 16)) + '</div>' : '');
@@ -519,7 +587,7 @@ async function invSave(i) {
 }
 
 async function offerNg(x, code) {
-  if (code !== 'NON_GENUINE' || x.st !== 'NODMS' || !canEdit()) return;
+  if (code !== 'NON_GENUINE' || x.st !== 'NODMS' || !canNg()) return;
   if (confirm('Daftarkan part ' + x.p + ' sebagai Non Genuine?\n\nPart ini tidak akan dihitung lagi dalam akurasi, tetapi tetap tercatat di daftar Non Genuine (siapa dan kapan mendaftarkan).')) await ngReg(x);
 }
 async function ngReg(x) {
@@ -593,8 +661,8 @@ function detailTable(keep) {
   $('dtSeg').innerHTML = segs.map(s => '<button class="' + (D.f === s[0] ? 'on' : '') + '" onclick="D.f=\'' + s[0] + '\';detailTable()">' + s[1] + '</button>').join('') + (D.date ? '<button onclick="D.date=\'\';render()">📅 ' + dShort(D.date) + ' ✕</button>' : '');
   const l = dtFiltered(); $('dtCount').textContent = l.length + ' baris';
   { const nS = d.rows.reduce((a, x) => a + (x.sc ? x.sc.length : 0), 0), pS = d.rows.reduce((a, x) => a + x.s, 0); $('dtSum').innerHTML = '<b>1 baris = 1 Part No. per tanggal per dealer.</b> ' + fmt(nS) + ' kali scan (' + fmt(pS) + ' pcs) dari Part Staff digabung menjadi <b>' + d.rows.length + ' baris part</b>. Scan yang dibatalkan tidak dihitung.'; }
-  $('dtTbl').innerHTML = '<div class="tw"><table><thead><tr>' + (multiD ? '<th class="l">Tanggal</th>' : '') + (multiC ? '<th class="l">Dealer</th>' : '') + '<th class="l">Part No.</th><th class="l">Nama part</th><th>Scan</th><th>DMS</th><th title="DMS − Scan. Negatif = potensi stok fisik kurang">Selisih stok</th><th class="l">Status</th><th class="l">Penjelasan</th><th class="l">Staf scan</th>' + (canEdit() ? '<th class="l">Keterangan SM</th>' : '') + '</tr></thead><tbody>' +
-    (l.length ? pgs('detail', l).map(x => { const i = d.rows.indexOf(x), df = x.o - x.s, wt = x.st === 'WAIT' || x.st === 'NGEN'; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + (x.sc && x.sc.length > 1 ? '<span class="sub">' + x.sc.length + '× scan</span>' : '') + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (wt ? 'neuT' : df === 0 ? 'goodT' : 'critT') + ')">' + (wt ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + fmt(Math.abs(df))) + '</b></td><td class="l">' + chip(x.st) + nmChip(x) + ' <button class="btn sm" title="Selidiki" onclick="invest(' + i + ')">🔍</button></td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canEdit() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>') + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table></div>' + pgr('detail', l.length);
+  $('dtTbl').innerHTML = '<div class="tw"><table><thead><tr>' + (multiD ? '<th class="l">Tanggal</th>' : '') + (multiC ? '<th class="l">Dealer</th>' : '') + '<th class="l">Part No.</th><th class="l">Nama part</th><th>Scan</th><th>DMS</th><th title="DMS − Scan. Negatif = potensi stok fisik kurang">Selisih stok</th><th class="l">Status</th><th class="l">Penjelasan</th><th class="l">Staf scan</th>' + (canResView() ? '<th class="l">Keterangan SM</th>' : '') + '</tr></thead><tbody>' +
+    (l.length ? pgs('detail', l).map(x => { const i = d.rows.indexOf(x), df = x.o - x.s, wt = x.st === 'WAIT' || x.st === 'NGEN'; return '<tr>' + (multiD ? '<td class="l">' + dShort(x.d) + '</td>' : '') + (multiC ? '<td class="l">' + esc(x.cab) + '</td>' : '') + '<td class="l"><b>' + esc(x.p) + '</b>' + (x.docs.length ? '<span class="sub">' + esc(x.docs.join(', ')) + '</span>' : '') + '</td><td class="l">' + esc(x.n) + '</td><td>' + fmt(x.s) + (x.sc && x.sc.length > 1 ? '<span class="sub">' + x.sc.length + '× scan</span>' : '') + '</td><td>' + fmt(x.o) + '</td><td><b style="color:var(--' + (wt ? 'neuT' : df === 0 ? 'goodT' : 'critT') + ')">' + (wt ? '—' : (df > 0 ? '+' : df < 0 ? '−' : '') + fmt(Math.abs(df))) + '</b></td><td class="l">' + chip(x.st) + nmChip(x) + ' <button class="btn sm" title="Selidiki" onclick="invest(' + i + ')">🔍</button></td><td class="l" style="white-space:normal;min-width:240px;max-width:340px">' + esc(x.note) + (x.x ? '<span class="sub">🔎 ' + esc(x.x) + '</span>' : '') + '</td><td class="l">' + esc(x.staff.join(', ')) + '</td>' + (canResView() ? '<td class="l">' + (x.st === 'OK' || x.st === 'WAIT' ? '–' : (x.res ? '<span class="chip c-good">✔ ' + esc(d.resCodes[x.res.code]) + '</span>' : '<span class="chip c-crit">belum</span>') + (canEdit() ? ' <button class="btn sm" onclick="editRes(' + i + ')">' + (x.res ? 'Ubah' : 'Isi') + '</button>' : '')) + '</td>' : '') + '</tr>'; }).join('') : '<tr><td class="l" colspan="11"><div class="empty">Tidak ada baris untuk filter ini.</div></td></tr>') + '</tbody></table></div>' + pgr('detail', l.length);
 }
 function editRes(i) { D.date = D.data.rows[i].d; D.f = 'ISSUE'; D.q = D.data.rows[i].p; render(); go('finds'); }
 
