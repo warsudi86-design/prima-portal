@@ -102,7 +102,7 @@ canvas{max-width:100%}
   </div>
 </div>
 <div id="main" class="screen" hidden>
-  <header class="top"><div class="ttl"><b id="tDealer">–</b><small id="tUser">–</small></div><button class="pill" id="tSync" onclick="syncTap()"><span class="dot"></span><span id="tSyncT">Online</span></button><button class="pill" onclick="logout()">Keluar</button></header>
+  <header class="top"><div class="ttl"><b id="tDealer">–</b><small id="tUser">–</small></div><button class="pill" id="tSync" onclick="syncTap()"><span class="dot"></span><span id="tSyncT">Online</span></button><button class="pill" id="btnKeluar" onclick="logout()">Keluar</button></header>
   <div id="camBox" hidden style="margin:12px auto 0;max-width:560px;width:calc(100% - 24px)"><video id="vid" playsinline muted autoplay></video><div class="reticle" id="ret" hidden></div><div class="camhint" id="camHint">Kamera mati</div><div class="camtools" id="camTools" hidden><button id="btnTorch" onclick="camTorch()" hidden>🔦 Senter</button><button onclick="camStop()">✕ Tutup</button></div></div>
   <div id="view"></div>
   <nav class="nav" id="nav"></nav>
@@ -148,25 +148,68 @@ async function api(fn, a, o) {
 }
 function sessionEnded(msg) {
   if (!S.token) return; S.token = ''; LS.del(SESSION_KEY); camStop(); closeSheet(true);
-  $('main').hidden = true; $('login').hidden = false; showLogin(msg || 'Sesi berakhir. Silakan masuk lagi.');
+  initLogin(msg || 'Sesi berakhir. Silakan masuk lagi.');
 }
 
 /* ===== login ===== */
-async function initLogin() {
-  $('lgBody').innerHTML = '<div class="state"><div class="spin"></div><p style="margin-top:12px">Menghubungi server…</p></div>';
-  if (!window.OC_API && /PASTE_API_URL/.test(API_URL)) { $('lgBody').innerHTML = '<div class="info bad">URL web app belum diisi. Isi URL /exec dari Apps Script di file <b>config.js</b>.</div>'; return; }
+/* ===== login pusat (OSS Aftersales) =====
+   Tidak ada password di halaman ini. Portal menyerahkan token sekali pakai (postMessage di iframe, atau ?sso= di tab baru);
+   server memeriksanya dan membalas token sesi. Hak (menu, "Lihat saja") ditentukan server dan ditegakkan di server. */
+const SSO_MOD = 'outbound_control', ASAL_PORTAL = ['https://prima-afs.com', 'https://www.prima-afs.com'];
+function paramSso() { try { return new URLSearchParams(location.search).get('sso') || ''; } catch (e) { return ''; } }
+function ambilTokenSso(ms) {
+  return new Promise(function (res) {
+    const q = paramSso();
+    if (q) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } res(q); return; }   // token tidak dibiarkan di address bar
+    if (window.top === window) { res(''); return; }
+    let t; const on = function (ev) {
+      const d = ev.data; if (!d || d.oss !== 'token' || d.module !== SSO_MOD) return;
+      if (ev.origin !== location.origin && ASAL_PORTAL.indexOf(ev.origin) < 0) return;
+      window.removeEventListener('message', on); clearTimeout(t); res(d.token || '');
+    };
+    window.addEventListener('message', on);
+    t = setTimeout(function () { window.removeEventListener('message', on); res(''); }, ms);
+    try { window.top.postMessage({ oss: 'need', module: SSO_MOD }, '*'); } catch (e) { clearTimeout(t); res(''); }
+  });
+}
+
+let LGBUSY = false;
+async function trySso(tok) {
   try {
-    let r = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); r = await r.json();
-    if (!r.ok) throw new Error(r.msg || 'gagal');
-    S.boot0 = r; LS.set('oc_boot0', r); showLogin();
-  } catch (e) {
+    const r = await api('loginSSO', { sso: tok });
+    if (!r.ok) return { msg: r.msg };
+    S.token = r.token; S.me = r.me; S.cab = r.cab; S.cabName = r.cabName; S.cabList = r.cabList || [];
+    LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, cabList: S.cabList, at: Date.now(), ttl: r.ttl });
+    return { ok: true };
+  } catch (e) { return { net: !!e.net, msg: e.message }; }
+}
+function showGate(msg) {
+  $('lgBody').innerHTML = (msg ? '<div class="info bad" style="margin-top:12px">' + esc(msg) + '</div>' : '') +
+    '<div class="info" style="margin-top:12px">Outbound Control dibuka lewat <b>portal OSS Aftersales</b>. Masuk sekali di portal, lalu pilih modul <b>Outbound Control</b>.</div>' +
+    '<a class="btn primary big" style="margin-top:12px;text-decoration:none" href="https://prima-afs.com" target="_top">Buka portal OSS Aftersales</a><button class="btn ghost big" style="margin-top:8px" onclick="initLogin()">Coba lagi</button>';
+}
+/** Gerbang masuk: token portal dulu; bila tidak ada, form PIN lama (hanya selama server masih mode "dua"), kalau tidak arahkan ke portal. */
+async function initLogin(msg, skipSso) {
+  if (LGBUSY) return; LGBUSY = true;
+  try {
+    $('main').hidden = true; $('login').hidden = false;
+    $('lgBody').innerHTML = '<div class="state"><div class="spin"></div><p style="margin-top:12px">Menghubungkan ke login pusat…</p></div>';
+    if (!window.OC_API && /PASTE_API_URL/.test(API_URL)) { $('lgBody').innerHTML = '<div class="info bad">URL web app belum diisi.</div>'; return; }
+    if (!skipSso) {
+      const tok = await ambilTokenSso(3500);
+      if (tok) { const x = await trySso(tok); if (x.ok) { try { await enterApp(); return; } catch (e) { msg = e.message; } } else msg = x.msg || msg; }
+    }
+    let b = null;
+    try { let r = await fetch(API() + (API().indexOf('?') < 0 ? '?' : '&') + 'fn=boot0'); b = await r.json(); if (!b.ok) b = null; } catch (e) { b = null; }
+    if (b && b.mode === 'dua') { S.boot0 = b; LS.set('oc_boot0', b); showLogin(msg); return; }
+    if (b) { LS.del('oc_boot0'); showGate(msg); return; }
     const c = LS.get('oc_boot0', null);
     if (c) { S.boot0 = c; showLogin('Mode offline: memakai daftar staf terakhir.'); return; }
     $('lgBody').innerHTML = '<div class="info bad">Tidak bisa menghubungi server. Periksa sinyal, lalu coba lagi.</div><button class="btn primary big" onclick="initLogin()">Coba lagi</button>';
-  }
+  } finally { LGBUSY = false; }
 }
 function showLogin(msg) {
-  const b = S.boot0; if (!b) { initLogin(); return; }
+  const b = S.boot0; if (!b) { initLogin(msg); return; }
   const last = LS.get(LAST_KEY, {}), cabs = b.cabs.filter(c => b.staff.some(s => s.cabs.includes(c.code) || s.cabs.includes('*')));
   const cab0 = cabs.some(c => c.code === last.cab) ? last.cab : (cabs[0] || {}).code;
   $('lgBody').innerHTML = (msg ? '<div class="info warn" style="margin-top:12px">' + esc(msg) + '</div>' : '') +
@@ -188,36 +231,60 @@ async function doLogin() {
   try {
     const r = await api('login', { id, pin, cab });
     if (!r.ok) { er.textContent = r.msg; $('pin').value = ''; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; return; }
-    S.token = r.token; S.me = r.me; S.cab = r.cab; S.cabName = r.cabName;
-    LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, at: Date.now(), ttl: r.ttl }); LS.set(LAST_KEY, { id, cab });
+    S.token = r.token; S.me = r.me; S.cab = r.cab; S.cabName = r.cabName; S.cabList = r.cabList || [];
+    LS.set(SESSION_KEY, { token: r.token, me: r.me, cab: r.cab, cabName: r.cabName, cabList: S.cabList, at: Date.now(), ttl: r.ttl }); LS.set(LAST_KEY, { id, cab });
     await enterApp();
   } catch (e) { er.textContent = e.message; $('lgBtn').disabled = false; $('lgBtn').textContent = 'Masuk'; }
 }
 async function resume() {
-  const s = LS.get(SESSION_KEY, null);
-  if (s && s.token && Date.now() - s.at < (s.ttl || 21600) * 1000 - 60000) {
-    S.token = s.token; S.me = s.me; S.cab = s.cab; S.cabName = s.cabName;
-    try { await enterApp(true); return; } catch (e) { if (e.net) { S.master = LS.get('oc_mst:' + S.cab, { rows: [] }).rows; await enterApp(true, true); return; } }
+  /* token portal yang baru selalu menang atas sesi tersimpan (perangkat bisa dipakai bergantian lewat portal) */
+  let msg = ''; const tok = await ambilTokenSso(3500);
+  if (tok) {
+    const x = await trySso(tok);
+    if (x.ok) { try { await enterApp(); return; } catch (e) { if (!e.net) msg = e.message; } }
+    else if (!x.net) msg = x.msg;
   }
-  initLogin();
+  if (!msg) {
+    const s = LS.get(SESSION_KEY, null);
+    if (s && s.token && Date.now() - s.at < (s.ttl || 21600) * 1000 - 60000) {
+      S.token = s.token; S.me = s.me; S.cab = s.cab; S.cabName = s.cabName; S.cabList = s.cabList || [];
+      try { await enterApp(true); return; } catch (e) { if (e.net) { S.master = LS.get('oc_mst:' + S.cab, { rows: [] }).rows; await enterApp(true, true); return; } msg = e.message; }
+    }
+  }
+  initLogin(msg, true);
 }
-async function logout() { const q = queue().filter(x => x.sid === S.me.id); if (q.length && !confirm(q.length + ' scan belum terkirim ke server. Keluar tetap akan menyimpannya di HP sampai Anda masuk lagi. Lanjut keluar?')) return; try { await api('logout', {}, { timeout: 6000 }); } catch (e) { } S.token = ''; LS.del(SESSION_KEY); camStop(); $('main').hidden = true; $('login').hidden = false; S.boot0 ? showLogin() : initLogin(); }
+async function logout() { if (S.me && S.me.sso) return; const q = queue().filter(x => x.sid === S.me.id); if (q.length && !confirm(q.length + ' scan belum terkirim ke server. Keluar tetap akan menyimpannya di HP sampai Anda masuk lagi. Lanjut keluar?')) return; try { await api('logout', {}, { timeout: 6000 }); } catch (e) { } S.token = ''; LS.del(SESSION_KEY); camStop(); initLogin(); }
 
 async function enterApp(resumed, offline) {
   if (!offline) {
     const cached = LS.get('oc_mst:' + S.cab, null);
     const r = await api('boot', { mv: cached ? cached.mver : '' });
     if (!r.ok) throw new Error(r.msg || 'Gagal memuat');
-    S.me = r.me; S.cabName = r.cabName; S.today = r.today; S.mver = r.mver; S.mwarn = r.mwarn || ''; S.alias = r.alias || {}; S.resCodes = r.resCodes || {};
+    S.me = r.me; S.cabName = r.cabName; S.today = r.today; S.mver = r.mver; S.mwarn = r.mwarn || ''; S.alias = r.alias || {}; S.resCodes = r.resCodes || {}; S.cabList = r.cabList || S.cabList || []; persistSess();
     if (r.master) { S.master = r.master; LS.set('oc_mst:' + S.cab, { mver: r.mver, rows: r.master }); } else S.master = cached ? cached.rows : [];
     S.scans = (r.scans || []).map(rowObj);
   }
   reindex();
   $('login').hidden = true; $('main').hidden = false;
-  $('tDealer').textContent = S.cabName ? S.cabName + ' (' + S.cab + ')' : 'Cabang ' + S.cab; $('tUser').textContent = S.me.name + ' · ' + S.me.role;
+  renderDealer(); $('tUser').textContent = S.me.name + ' · ' + S.me.role; $('btnKeluar').hidden = !!S.me.sso;   // keluar dilakukan di portal
   buildNav(); render(); flushQueue();
 }
 
+function persistSess() { const s = LS.get(SESSION_KEY, null); if (s) { s.me = S.me; s.cab = S.cab; s.cabName = S.cabName; s.cabList = S.cabList; LS.set(SESSION_KEY, s); } }
+/** Nama dealer di header; akun yang boleh lebih dari satu dealer mendapat pilihan dealer. */
+function renderDealer() {
+  const el = $('tDealer'), l = S.cabList || [];
+  if (l.length > 1) el.innerHTML = '<select id="selCab" onchange="pindahCab(this.value)" aria-label="Dealer" style="max-width:100%;font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:3px 6px">' + l.map(c => '<option style="color:#000" value="' + esc(c.code) + '"' + (c.code === S.cab ? ' selected' : '') + '>' + esc(c.name ? c.name + ' (' + c.code + ')' : 'Cabang ' + c.code) + '</option>').join('') + '</select>';
+  else el.textContent = S.cabName ? S.cabName + ' (' + S.cab + ')' : 'Cabang ' + S.cab;
+}
+async function pindahCab(c) {
+  if (!c || c === S.cab) return;
+  if (queue().some(x => x.sid === S.me.id && x.cab === S.cab && !x.rej) && !confirm('Masih ada scan yang belum terkirim untuk dealer ini. Scan itu tetap aman di HP dan dikirim saat Anda kembali ke dealer ini. Tetap pindah?')) { renderDealer(); return; }
+  try {
+    const r = await api('switchCab', { cab: c }); if (!r.ok) { if (r.code !== 'SESSION') { toast(r.msg); renderDealer(); } return; }
+    S.cab = r.cab; S.cabName = r.cabName; S.scans = []; S.master = []; S.mver = ''; S.vd = ''; TD.rows = null; persistSess(); await enterApp();
+  } catch (e) { toast(e.message); renderDealer(); }
+}
 function reindex() { S.mIdx = {}; S.binIdx = {}; S.master.forEach(m => { const k = pkey(m[0]); if (k) S.mIdx[k] = m; if (m[2]) (S.binIdx[String(m[2]).toUpperCase().replace(/\s+/g, '')] = S.binIdx[String(m[2]).toUpperCase().replace(/\s+/g, '')] || []).push(m); }); }
 /* master part dibaca ulang dari server tiap 2 menit (server menyinkronkan Inventory Master otomatis); hanya diunduh bila berubah */
 async function refreshMaster() {
@@ -249,7 +316,7 @@ async function flushQueue(manual) {
 window.addEventListener('online', () => flushQueue()); setInterval(() => { if (queue().some(x => !x.rej)) flushQueue(); }, 20000);
 
 /* ===== data scan lokal ===== */
-function rowObj(r) { return { uid: r[0], time: r[1], part: r[2], name: r[3], qty: r[4], status: r[5], staff: r[6], master: r[7], why: r[8], date: r[9], note: r[10] || '' }; }
+function rowObj(r) { return { uid: r[0], time: r[1], part: r[2], name: r[3], qty: r[4], status: r[5], staff: r[6], master: r[7], why: r[8], date: r[9], note: r[10] || '', sid: r[11] || '' }; }
 function setScan(uid, o) { const i = S.scans.findIndex(x => x.uid === uid); if (i >= 0) S.scans[i] = Object.assign({}, S.scans[i], o); else S.scans.unshift(o); }
 function myScans() { return S.scans.concat(queue().filter(x => x.sid === S.me.id && x.cab === S.cab && !S.scans.some(y => y.uid === x.uid)).map(x => ({ uid: x.uid, time: x.ts.slice(11, 16), part: x.part, name: x.name, qty: x.qty, status: x.rej ? 'REJECT' : 'PENDING', staff: S.me.name, msg: x.rej, note: x.note }))); }
 
@@ -331,7 +398,10 @@ function handleRaw(raw) {
 function onManual() { const el = $('man'), v = el.value.trim(); if (!v) return; el.value = ''; handleRaw(v); }
 
 /* ===== layar Scan ===== */
-const isMg = () => !!(S.me && (S.me.role === 'SM' || S.me.role === 'Admin'));
+/* hak dari server (menu OSS Auth). Sesi lama tanpa "can" memakai tebakan dari peran. */
+const can = () => (S.me && S.me.can) || { scan: true, scanView: true, scanAll: !!(S.me && (S.me.role === 'SM' || S.me.role === 'Admin')), voidAll: !!(S.me && (S.me.role === 'SM' || S.me.role === 'Admin')) };
+const isMg = () => !!can().scanAll;
+const canVoid = x => { const c = can(); return !!(c.voidAll || (c.scan && (!x.sid || !S.me || x.sid === S.me.id))); };
 const sortScans = a => a.slice().sort((x, y) => ((y.status === 'PENDING') - (x.status === 'PENDING')) || (y.time > x.time ? 1 : y.time < x.time ? -1 : 0));
 const addDay = (d, n) => { const p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); };
 async function reloadScans(manual) {
@@ -348,10 +418,12 @@ function vScan() {
   $('camBox').hidden = !CAM.on;
   $('view').innerHTML =
     (S.mwarn ? '<div class="info warn">Daftar part tidak bisa diperbarui otomatis dari Inventory Master (memakai data terakhir). Beri tahu SM / admin.</div>' : '') +
+    (can().scan ? (
     '<div class="card" style="padding:12px"><div style="display:flex;gap:8px;margin-bottom:10px">' +
     (CAM.on ? '<button class="btn ghost" style="flex:1" onclick="camStop()">⏹ Matikan kamera</button>' : '<button class="btn primary" style="flex:1;padding:15px" onclick="camStart()">📷 Mulai scan kamera</button>') + '</div>' +
     '<div class="manual" style="margin:0"><input id="man" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Ketik Part No. atau pakai alat scanner" onkeydown="if(event.key===\'Enter\')onManual()"><button class="btn primary" onclick="onManual()">Cari</button></div>' +
-    '<p class="note">Label boleh berisi Part No. (biasa / 17 digit) atau Bin ID. Cabang dibaca dari login Anda: <b>' + esc(S.cabName || S.cab) + '</b>.</p></div>' +
+    '<p class="note">Label boleh berisi Part No. (biasa / 17 digit) atau Bin ID. Cabang dibaca dari login Anda: <b>' + esc(S.cabName || S.cab) + '</b>.</p></div>'
+    ) : '<div class="card"><div class="info">Akses Anda ke Scanner hanya <b>lihat</b>: daftar scan bisa dibuka, tetapi scan baru tidak bisa disimpan.</div></div>') +
     '<div class="card"><h3>' + (S.vd ? 'Scan tanggal ' + esc(S.vd) : 'Scan hari ini') + ' <span class="sp"></span><span class="tag t-gry">' + tdy.length + ' scan · ' + fmt(pcs) + ' pcs</span> <button class="btn sm ghost" style="padding:4px 9px" onclick="reloadScans(true)" aria-label="Perbarui daftar">↻</button></h3>' +
     (isMg() ? '<label class="fld" style="margin:0 0 6px">Lihat tanggal (SM / Admin bisa membatalkan scan sampai 3 hari ke belakang)<select onchange="setVd(this.value)">' + [0, 1, 2, 3].map(n => { const d = addDay(S.today, -n); return '<option value="' + d + '"' + ((S.vd || S.today) === d ? ' selected' : '') + '>' + (n ? n + ' hari lalu · ' : 'Hari ini · ') + d + '</option>'; }).join('') + '</select></label>' : '') +
     (mine.length ? mine.slice(0, S.showAll ? 500 : 10).map(x => scanRow(x, true, isMg())).join('') + (mine.length > 10 ? '<div style="text-align:center;margin-top:8px"><button class="btn sm ghost" onclick="S.showAll=!S.showAll;vScan()">' + (S.showAll ? 'Ringkas' : 'Lihat semua (' + mine.length + ')') + '</button></div>' : '') : '<p class="note">' + (S.vd ? 'Tidak ada scan pada tanggal ini.' : 'Belum ada scan hari ini.') + '</p>') + '</div>';
@@ -366,7 +438,7 @@ function statTag(x) {
 function scanRow(x, withBtn, showStaff) {
   const v = x.status === 'Batal';
   return '<div class="row"><div class="tm">' + esc(x.time || '') + '</div><div class="mid"><b class="' + (v ? 'void' : '') + '">' + esc(x.part) + '</b><span>' + esc(x.name || '') + (x.master === 'Tidak' ? ' · <b style="color:var(--warn)">tidak ada di master</b>' : '') + (showStaff ? ' · ' + esc(x.staff) : '') + (v && x.why ? ' · alasan: ' + esc(x.why) : '') + (x.msg ? ' · ' + esc(x.msg) : '') + '</span>' + (x.note ? '<span class="nt">📝 ' + esc(x.note) + '</span>' : '') + statTag(x) + '</div><div class="q ' + (v ? 'void' : '') + '">' + fmt(x.qty) + '</div>' +
-    (withBtn && x.status === 'OK' ? '<button class="btn sm ghost" onclick="askVoid(\'' + esc(x.uid) + '\')">Batalkan</button>' : '') + '</div>';
+    (withBtn && x.status === 'OK' && canVoid(x) ? '<button class="btn sm ghost" onclick="askVoid(\'' + esc(x.uid) + '\')">Batalkan</button>' : '') + '</div>';
 }
 
 /* ===== sheet: input qty & simpan ===== */
