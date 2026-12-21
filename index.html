@@ -560,7 +560,7 @@ function toggleSidebar(){
 /* ── LOGIN PUSAT (OSS Auth) ──
    Isi dengan URL /exec dari project Apps Script "OSS Auth". Selama masih 'ISI_URL_OSS_AUTH',
    portal berjalan seperti sebelumnya (tanpa login & tanpa penyaringan menu). */
-const OSS_AUTH = '';
+const OSS_AUTH = 'https://script.google.com/macros/s/AKfycbxhawxWWeVa0XHt2m3Negttd-0W2KytGdHoRQjJ2cu6oJAisr-Ojz_4ZSwQUWMOxW25/exec';
 
 const CATEGORIES = {
   clearance: { label: 'Program Slow & Dead Stock', color: '#E11D48', icon: 'sell' },
@@ -583,13 +583,14 @@ const MODULES = [
     url:'https://script.google.com/macros/s/AKfycbwodSn2O4QgaGq1Ft4qq6t5wpps0xNDg_1UIwqeYdGoRUCHItfo4Fyt5cD_5PEGrWIFPw/exec', status:'BARU',
     tags:'clearance planner slow dead stok cuci gudang diskon bertahap insentif katalog outlet harga spesial service manager part coordinator target cabang', apiUrl:null },
 
+  /* Estimasi Non Warranty sudah digabung ke "Estimasi Work Order" (id inventory). Hapus off:true bila ingin menampilkannya lagi. */
   { id:'prod_tracker', name:'Estimasi Non Warranty', cat:'service', icon:'precision_manufacturing',
     desc:'Buat estimasi biaya non warranty: jasa, sparepart, dan sublet OPL.',
-    url:'/nonwarranty-estimasi', status:'LIVE', tags:'estimasi biaya opl sublet' },
+    url:'/nonwarranty-estimasi', status:'LIVE', tags:'estimasi biaya opl sublet', off:true },
 
-  { id:'inventory', name:'Estimasi Free Service', cat:'service', icon:'card_membership',
-    desc:'Estimasi khusus perawatan berkala dan pekerjaan bergaransi.',
-    url:'/estimasi-prima', status:'STABLE', tags:'free service warranty berkala' },
+  { id:'inventory', name:'Estimasi Work Order', cat:'service', icon:'card_membership',
+    desc:'Estimasi biaya servis dalam satu aplikasi: Free Service dan Non Warranty, jasa, part, sublet, plus riwayat dan cetak PDF.',
+    url:'/estimasi-prima/', status:'BARU', tags:'estimasi work order wo free service non warranty berkala jasa part sublet opl biaya' },
 
   { id:'quality_control', name:'Gate Pass System', cat:'unit', icon:'fact_check',
     desc:'Catat keluar-masuk kendaraan di area dealer beserta pelacakannya.',
@@ -613,7 +614,7 @@ const MODULES = [
 
   { id:'overnight', name:'Overnight Monitoring', cat:'unit', icon:'bedtime',
     desc:'Pantau kendaraan menginap yang masih berstatus WIP di dealer.',
-    url:'/overnight-prima', status:'LIVE', tags:'inap wip menginap kendaraan', apiUrl:null },
+    url:'https://script.google.com/macros/s/AKfycbzcQjMQYIdeU0MEVPTmCUSNjT9WYF8NxEazQJxQBKwSRaj1R4CUBihhrdFIxMklbOMI/exec', status:'LIVE', tags:'inap wip menginap kendaraan', apiUrl:null },
 
   { id:'psr', name:'Problem Solving System', cat:'report', icon:'lightbulb',
     desc:'Kelola project improvement dan tindak lanjut temuan masalah.',
@@ -641,9 +642,9 @@ const MODULES = [
     tags:'sop job description flowchart mekanik cro sa part admin panduan onboarding' },
 
   /* ── Modul baru ── */
-  { id:'sto', name:'Inventory Stock Opname', cat:'parts', icon:'inventory',
+    { id:'sto', name:'Inventory Stock Opname', cat:'parts', icon:'inventory',
     desc:'Kelola stok sparepart: penerimaan, pengeluaran, dan stock opname.',
-    url:'/sto-prima', status:'BARU', tags:'stok opname sparepart gudang inventory', apiUrl:null },
+    url:'https://script.google.com/macros/s/AKfycbxVROnlWsvkKfKDsYaNe9GyxR58ySNS_AmVe6wadJaq7MFvRsJthXdfjato4gml56Gs/exec', status:'BARU', tags:'stok opname sparepart gudang inventory', apiUrl:null },
 
   { id:'bsc', name:'Balance Scorecard Aftersales', cat:'report', icon:'speed',
     desc:'Pantau pencapaian KPI after sales dalam satu papan skor.',
@@ -670,8 +671,8 @@ const MODULES = [
     url:'/inventory-prima', status:'BARU', tags:'master data kategori kode item referensi stok', apiUrl:null },
 
   { id:'unit_entry', name:'Unit Entry', cat:'unit', icon:'app_registration',
-    desc:'Input data awal unit kendaraan baru sebelum masuk sistem inventory.',
-    url:'/unit-entry', status:'BARU', tags:'unit entry input data masuk kendaraan baru', apiUrl:null },
+    desc:'Monitoring unit masuk servis, WO outstanding, peringkat cabang, dan histori VIN.',
+    url:'https://unit-entry.netlify.app/', status:'BARU', tags:'unit entry monitoring wo outstanding peringkat cabang histori vin', apiUrl:null },
   
   { id:'transferflow', name:'TransferFlow', cat:'parts', icon:'swap_horiz',
     desc:'Kelola pengajuan dan persetujuan transfer part antar cabang.',
@@ -1196,7 +1197,11 @@ document.addEventListener('click', e => {
 });
 
 /* serah-terima token ke modul: modul meminta (postMessage), portal menjawab dengan token sekali pakai 5 menit */
-function ossOriginOk(o) { return o === location.origin || o === 'https://script.google.com' || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o); }
+function ossOriginOk(o) {
+  if (o === location.origin || o === 'https://script.google.com' || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o)) return true;
+  /* modul statis yang di-host di situs Netlify sendiri (mis. Unit Entry): origin harus sama dengan url salah satu modul terdaftar */
+  return MODULES.some(m => { try { return new URL(m.url, location.href).origin === o; } catch (e) { return false; } });
+}
 window.addEventListener('message', async ev => {
   const d = ev.data;
   if (!d || d.oss !== 'need' || !OSS.on || !OSS.tok) return;
