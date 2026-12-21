@@ -1,4 +1,4 @@
-# netlify.toml — taruh file ini di root project PORTAL HUB (portalhub-prima)
+# netlify.toml — taruh file ini di root repo PORTAL (prima-portal)
 # Fungsinya: mem-proxy tiap path modul ke site Netlify aslinya, supaya saat
 # domain custom dipasang di site portalhub-prima, semua modul tetap tampil
 # di bawah domain yang sama (tidak lompat ke *.netlify.app lain).
@@ -11,6 +11,9 @@
   to = "https://nonwarranty-estimasi.netlify.app/:splat"
   status = 200
   force = true
+
+# --- PRODUKSI ---
+# /estimasi-prima diteruskan ke situs estimasi-prima.netlify.app (versi gabungan Estimasi Work Order).
 
 [[redirects]]
   from = "/estimasi-prima/*"
