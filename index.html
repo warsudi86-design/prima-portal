@@ -1010,6 +1010,7 @@ function openModule(id){
   const m = MODULES.find(x => x.id === id);
   if (!m) return;
   CUR_MODULE = id;
+  preLaunch(id);   /* minta token sekarang, paralel dengan pemuatan modul */
   const c = CATEGORIES[m.cat];
   $('#moduleViewTitle').textContent = m.name;
   $('#moduleViewIcon').textContent = m.icon;
@@ -1121,6 +1122,18 @@ function ossCall(body) {
     .then(r => r.json(), () => { throw new Error('Tidak dapat terhubung ke server login. Periksa koneksi internet.'); })
     .then(j => { if (!j.ok) throw new Error(j.error || 'Gagal'); return j.data; });
 }
+/* token modul diminta saat kartu diklik (paralel dengan pemuatan modul), jadi sudah siap ketika modul memintanya */
+const PRE = {};
+function preLaunch(id) {
+  if (!OSS.on || !OSS.tok) return;
+  const x = { t: Date.now(), p: ossCall({ a: 'launch', token: OSS.tok, module: id }) };
+  x.p.catch(() => {}); PRE[id] = x;
+}
+function getLaunch(id) {
+  const x = PRE[id];
+  if (x && Date.now() - x.t < 240000) return x.p.catch(e => { if (e && e.message === 'SESSION_EXPIRED') throw e; return ossCall({ a: 'launch', token: OSS.tok, module: id }); });
+  return ossCall({ a: 'launch', token: OSS.tok, module: id });
+}
 function ossLogout() { try { localStorage.removeItem(K_OSS); } catch (e) {} location.reload(); }
 function ossGate(done) {
   if (!OSS.on) { const i = MODULES.findIndex(m => m.id === 'oss_akses'); if (i >= 0) MODULES.splice(i, 1); done(); return; }
@@ -1207,7 +1220,7 @@ window.addEventListener('message', async ev => {
   if (!d || d.oss !== 'need' || !OSS.on || !OSS.tok) return;
   if (!ossOriginOk(ev.origin) || !CUR_MODULE || d.module !== CUR_MODULE) return;
   try {
-    const r = await ossCall({ a: 'launch', token: OSS.tok, module: d.module });
+    const r = await getLaunch(d.module);
     ev.source.postMessage({ oss: 'token', module: d.module, token: r.token }, ev.origin);
   } catch (x) {
     if (x.message === 'SESSION_EXPIRED') { ossLogout(); return; }
