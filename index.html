@@ -641,6 +641,13 @@ const MODULES = [
     url:'https://sop-service.netlify.app/', status:'BARU',
     tags:'sop job description flowchart mekanik cro sa part admin panduan onboarding' },
 
+  /* Halaman statis di folder /komplain/. aksesIkut: hak aksesnya mengikuti modul SOP, tidak perlu didaftarkan di OSS Auth.
+     statis:true: tidak butuh token login pusat. */
+  { id:'komplain', name:'Penanganan Komplain', cat:'sop', icon:'support_agent',
+    desc:'Alur penanganan keluhan, skrip Q&A siap salin untuk SA dan CRO, serta kriteria eskalasi red flag.',
+    url:'/komplain/', status:'BARU', aksesIkut:'sop', statis:true,
+    tags:'komplain complaint keluhan claim skrip q&a guidance sa cro eskalasi red flag viral somasi garansi closing' },
+
   /* ── Modul baru ── */
     { id:'sto', name:'Inventory Stock Opname', cat:'parts', icon:'inventory',
     desc:'Kelola stok sparepart: penerimaan, pengeluaran, dan stock opname.',
@@ -1129,7 +1136,7 @@ function ossCall(body) {
 /* token modul diminta saat kartu diklik (paralel dengan pemuatan modul), jadi sudah siap ketika modul memintanya */
 const PRE = {};
 function preLaunch(id) {
-  if (!OSS.on || !OSS.tok) return;
+  if (!OSS.on || !OSS.tok || (MODULES.find(m => m.id === id) || {}).statis) return;
   const x = { t: Date.now(), p: ossCall({ a: 'launch', token: OSS.tok, module: id }) };
   x.p.catch(() => {}); PRE[id] = x;
 }
@@ -1153,7 +1160,7 @@ function ossReady(d) {
   ossChip();
   if (!OSS.booted) {
     OSS.booted = true;
-    for (let i = MODULES.length - 1; i >= 0; i--) if (!OSS.access[MODULES[i].id]) MODULES.splice(i, 1);
+    for (let i = MODULES.length - 1; i >= 0; i--) if (!OSS.access[MODULES[i].aksesIkut || MODULES[i].id]) MODULES.splice(i, 1);
     OSS.done();
   }
 }
@@ -1235,8 +1242,10 @@ window.addEventListener('message', async ev => {
 document.addEventListener('click', async e => {
   const a = e.target.closest('#moduleViewNewTab');
   if (!a || !OSS.on || !OSS.tok || !CUR_MODULE) return;
+  const m = MODULES.find(x => x.id === CUR_MODULE);
+  if (m && m.statis) return;   /* halaman statis: buka langsung tanpa token */
   e.preventDefault();
-  const m = MODULES.find(x => x.id === CUR_MODULE); if (!m) return;
+  if (!m) return;
   const w = window.open('about:blank', '_blank');
   try {
     const r = await ossCall({ a: 'launch', token: OSS.tok, module: CUR_MODULE });

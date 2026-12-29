@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penanganan Komplain · Prima Wuling Aftersales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6FA;--card:#fff;--line:#E2E8F0;--ink:#0F172A;--mut:#526077;--navy:#0F2C4C;--teal:#0B7A79;--teal-l:#E3F4F3;--red:#B91C1C;--red-l:#FDECEC;--amb:#92500A;--amb-l:#FEF3DC}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #0EA5A4;outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;padding:22px 0 20px}
+header h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:#C6D3E3;max-width:62ch}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;padding:14px;font-weight:600;color:var(--mut);white-space:nowrap;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--teal);border-color:var(--teal)}
+main{padding:24px 0 60px}
+section[hidden]{display:none}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 4px}
+.lead{margin:0 0 18px;color:var(--mut);max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+
+/* cek cepat */
+.cek{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ops{display:grid;gap:8px}
+.ops label{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.ops label:has(input:checked){border-color:var(--teal);background:var(--teal-l)}
+.ops label.rf:has(input:checked){border-color:var(--red);background:var(--red-l)}
+.ops input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--teal);flex:none}
+.ops small{display:block;color:var(--mut);font-size:13px}
+.hasil h3{margin:0 0 10px;font-size:18px}
+.hasil ol{margin:0 0 14px;padding-left:20px}
+.hasil li{margin-bottom:8px}
+.hasil.bahaya{border-color:var(--red)}
+.hasil.bahaya h3{color:var(--red)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.link{border:1px solid #B9DEDC;background:var(--teal-l);color:#075E5D;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;text-align:left}
+
+/* alur */
+.flow{list-style:none;margin:0;padding:0}
+.flow>li{position:relative;padding:0 0 16px 58px}
+.flow>li::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:#C3CFDD}
+.flow>li:last-child::before{bottom:auto;height:20px}
+.no{position:absolute;left:0;top:14px;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
+.stp h3{margin:0;font-size:17px}
+.stp .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.sla{font-size:13px;font-weight:600;color:var(--teal)}
+.stp ul{margin:8px 0 0;padding-left:18px}
+.stp .links{margin-top:12px}
+.cab{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--amb-l);color:#5F3507}
+.cab b{display:block;color:var(--amb)}
+.cab.red{background:var(--red-l);color:#6B1414}.cab.red b{color:var(--red)}
+.loop .no{background:#fff;color:var(--teal);border:2px dashed var(--teal);font-size:20px}
+.loop .card{border:2px dashed #8CC9C6;background:var(--teal-l)}
+
+/* skrip */
+.isi{display:grid;grid-template-columns:150px 1fr 1fr;gap:12px;margin-bottom:14px}
+.isi label,.cari label{font-size:13px;font-weight:600;color:var(--mut)}
+.isi input,.isi select,.cari input{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #B8C4D3;border-radius:9px;background:#fff;font-weight:400;font-size:16px;color:var(--ink)}
+.cari{margin:0 0 16px}
+.sk{margin-bottom:14px;scroll-margin-top:70px}
+.sk h3{margin:0;font-size:17px}
+.sk .sit{margin:4px 0 12px;color:var(--mut)}
+.baru{font-size:12px;font-weight:600;color:var(--amb);background:var(--amb-l);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.uc{background:var(--teal-l);border-radius:10px;padding:14px}
+.uc p{margin:0 0 12px;font-size:16px}
+.uc mark{background:#FFE9A8;color:#5F3507;border-radius:4px;padding:0 4px}
+.salin{border:0;background:var(--teal);color:#fff;font-weight:600;border-radius:9px;padding:10px 16px;min-height:44px}
+.hin{margin-top:12px;color:#6B1414}
+.hin b{color:var(--red)}
+.kosong{text-align:center;color:var(--mut);padding:30px}
+
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dua ul{margin:10px 0 0;padding-left:18px}.dua li{margin-bottom:10px}
+.dua h3{margin:0;font-size:17px}
+.do{border-top:4px solid var(--teal)}.dont{border-top:4px solid var(--red)}
+.do h3{color:var(--teal)}.dont h3{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:500;max-width:calc(100vw - 40px);visibility:hidden}
+#toast.on{visibility:visible}
+@media(max-width:760px){.cek,.dua,.isi{grid-template-columns:1fr}.wrap{padding:0 14px}.flow>li{padding-left:50px}nav button{padding:14px 11px}}
+@media print{nav,.links,.salin,.isi,.cari,#toast{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Penanganan Komplain</h1>
+  <p>Panduan alur dan kalimat siap pakai untuk SA dan CRO saat menerima keluhan konsumen.</p>
+</div></header>
+<nav><div class="wrap" role="tablist" aria-label="Bagian panduan">
+  <button role="tab" id="t-cek" aria-controls="cek" aria-selected="true">Cek cepat</button>
+  <button role="tab" id="t-alur" aria-controls="alur" aria-selected="false">Alur</button>
+  <button role="tab" id="t-skrip" aria-controls="skrip" aria-selected="false">Skrip Q&amp;A</button>
+  <button role="tab" id="t-prinsip" aria-controls="prinsip" aria-selected="false">Do &amp; Don't</button>
+</div></nav>
+<main><div class="wrap">
+
+<section id="cek" role="tabpanel" aria-labelledby="t-cek">
+  <h2>Keluhan apa yang sedang dihadapi?</h2>
+  <p class="lead">Centang semua yang sesuai. Langkah dan skrip yang perlu dipakai muncul otomatis.</p>
+  <div class="cek"><div class="ops" id="ops"></div><div class="card hasil" id="hasil" aria-live="polite"></div></div>
+</section>
+
+<section id="alur" role="tabpanel" aria-labelledby="t-alur" hidden>
+  <h2>Alur penanganan</h2>
+  <p class="lead">Dari keluhan masuk sampai kasus ditutup.</p>
+  <ol class="flow" id="flow"></ol>
+</section>
+
+<section id="skrip" role="tabpanel" aria-labelledby="t-skrip" hidden>
+  <h2>Skrip Q&amp;A</h2>
+  <p class="lead">Isi sapaan dan jadwal update, lalu salin kalimatnya ke WhatsApp.</p>
+  <div class="card isi">
+    <label>Sapaan<select id="sap"><option>Bapak/Ibu</option><option>Bapak</option><option>Ibu</option></select></label>
+    <label>Nama konsumen<input id="nama" autocomplete="off" placeholder="Boleh dikosongkan"></label>
+    <label>Jadwal update berikutnya<input id="jam" autocomplete="off" placeholder="Contoh: besok pukul 10.00 WIB"></label>
+  </div>
+  <div class="cari"><label>Cari skrip<input id="q" type="search" placeholder="Contoh: garansi, viral, ganti unit"></label></div>
+  <div id="list"></div>
+</section>
+
+<section id="prinsip" role="tabpanel" aria-labelledby="t-prinsip" hidden>
+  <h2>Prinsip anti salah bicara</h2>
+  <p class="lead">Berlaku untuk semua percakapan: tatap muka, telepon, dan WhatsApp.</p>
+  <div class="dua"><div class="card do"><h3>Lakukan</h3><ul id="do"></ul></div><div class="card dont"><h3>Hindari</h3><ul id="dont"></ul></div></div>
+</section>
+</div></main>
+<div id="toast" role="status"></div>
+
+<script>
+/* ═══ ISI PANDUAN: ubah teks cukup di bagian ini ═══
+   {S} = sapaan + nama, {s} = sapaan saja, {P} = Pak/Bu, {J} = jadwal update
+   baru:true = skrip tambahan di luar konsep awal (hapus bila sudah disetujui) */
+const SKRIP = [
+ {id:'awal', j:'Respon awal, konsumen emosi', sit:'Konsumen datang atau mengirim pesan dengan nada emosi.',
+  ok:'Terima kasih {S} telah menyampaikan hal ini kepada kami. Kami turut prihatin atas ketidaknyamanan yang dialami. Izinkan saya membantu mencatat dan mengoordinasikan keluhan ini agar segera ditindaklanjuti oleh tim terkait.',
+  no:'"Kok bisa begitu ya Pak?" atau "Tenang saja Pak, pasti beres kok."', kr:'Terkesan meremehkan atau menjadi janji prematur.'},
+ {id:'luarjam', baru:true, j:'Pesan masuk di luar jam operasional', sit:'Dipasang sebagai balasan otomatis WhatsApp resmi.',
+  ok:'Terima kasih telah menghubungi Aftersales Wuling Prima. Pesan {S} sudah kami terima. Saat ini kami berada di luar jam operasional, dan tim kami akan menghubungi {s} pada jam operasional berikutnya. Untuk kondisi darurat di jalan, silakan hubungi Call Center Wuling di 0800-100-5050.',
+  no:'Membiarkan pesan tanpa balasan sampai besok.', kr:'Konsumen merasa diabaikan.'},
+ {id:'data', j:'Meminta kronologi dan bukti', sit:'Konsumen enggan menjelaskan detail atau merasa dipersulit saat diminta bukti.',
+  ok:'Mohon izin meminta sedikit informasi tambahan mengenai kronologi dan dokumentasinya ya, {P}, agar analisa tim kami bisa lebih akurat dan penanganannya tepat sasaran.',
+  no:'"Kalau tidak ada bukti/foto kami tidak bisa proses."', kr:''},
+ {id:'baru7', j:'Mobil baru kurang dari 7 hari, minta ganti unit', sit:'Konsumen kecewa menemukan kendala pada unit yang baru diterima dan menuntut ganti unit.',
+  ok:'Kami sangat menghargai kepercayaan {S} memilih unit di Wuling Prima. Untuk kondisi ini, tim kami akan segera menjadwalkan kunjungan langsung guna memeriksa kondisi unit secara menyeluruh. Terkait permintaan penggantian atau solusi lebih lanjut, akan kami sampaikan secara resmi setelah hasil pemeriksaan teknis keluar.',
+  no:'Mengiyakan atau menolak permintaan ganti unit di tempat.', kr:'Harus menunggu pemeriksaan resmi tim teknis dan keputusan manajemen.'},
+ {id:'teknis', j:'Unit masih diperiksa atau menunggu ATPM', sit:'Konsumen mendesak kepastian penyebab kerusakan atau waktu selesai.',
+  ok:'Saat ini unit {S} masih dalam tahap pemeriksaan mendalam oleh tim teknis kami untuk memastikan penyebab pastinya secara akurat. Kami tidak ingin menyampaikan informasi yang belum terverifikasi. Untuk itu, saya akan kembali memberikan pembaruan progres {J}.',
+  no:'"Kemungkinan besar rusak di bagian X" atau "Kita lagi nunggu orang pusat/ATPM, lama memang prosesnya."', kr:'Spekulasi, atau melempar tanggung jawab ke pihak lain.'},
+ {id:'update', baru:true, j:'Update berkala, belum ada hasil final', sit:'Sudah 1x24 jam dan proses masih berjalan.',
+  ok:'Mohon izin {S}, kami ingin menyampaikan perkembangan penanganan unit {s}. Saat ini prosesnya masih berjalan dan belum ada hasil akhir yang bisa kami sampaikan. Kami tetap memantau, dan saya akan memberi kabar kembali {J}. Terima kasih atas kesabarannya.',
+  no:'Diam dan menunggu sampai ada hasil, atau membalas hanya saat konsumen bertanya.', kr:''},
+ {id:'biaya', j:'Garansi, biaya, atau kompensasi', sit:'Konsumen bertanya "Ini gratis/cover garansi kan?" atau meminta kompensasi.',
+  ok:'Untuk kepastian cakupan garansi dan biaya, tim kami akan melakukan verifikasi terlebih dahulu sesuai ketentuan standar garansi yang berlaku. Setelah hasilnya jelas, kami akan menginformasikannya secara transparan kepada {S} sebelum ada tindakan perbaikan lebih lanjut.',
+  no:'Menjanjikan "gratis/pasti di-cover" atau "nanti kami kasih kompensasi".', kr:'Perlu persetujuan tertulis dari pimpinan.'},
+ {id:'safety', baru:true, j:'Keluhan keselamatan: rem, kemudi, baterai', sit:'Konsumen melaporkan gejala yang bisa membahayakan.',
+  ok:'Terima kasih {S} sudah segera mengabari kami. Demi keselamatan, mohon kendaraan tidak digunakan dahulu sampai diperiksa tim teknis kami. Boleh saya minta lokasi unit saat ini? Kami akan segera mengoordinasikan penanganannya dan menghubungi {s} kembali {J}.',
+  no:'"Masih aman kok Pak, dibawa jalan saja ke bengkel."', kr:'Kondisi unit belum diperiksa. Eskalasi saat itu juga.'},
+ {id:'viral', baru:true, j:'Ancaman viral atau media sosial', sit:'Konsumen menyatakan akan mengunggah keluhannya.',
+  ok:'Kami memahami kekecewaan {S}, dan kami ingin menyelesaikan hal ini dengan baik. Keluhan ini sudah saya teruskan langsung kepada pimpinan kami untuk diprioritaskan. Saya akan menghubungi {s} kembali {J} untuk menyampaikan perkembangannya.',
+  no:'"Silakan saja diviralkan" atau meminta konsumen menghapus unggahan.', kr:'Memperbesar masalah.'},
+ {id:'somasi', baru:true, j:'Somasi atau kuasa hukum', sit:'Konsumen atau kuasa hukumnya menyampaikan somasi atau rencana jalur hukum.',
+  ok:'Terima kasih atas penyampaiannya, {S}. Hal ini kami terima dan akan kami teruskan kepada manajemen. Tanggapan resmi akan disampaikan oleh pihak yang berwenang di perusahaan kami.',
+  no:'Memberi pendapat, mengakui kesalahan, atau menandatangani dokumen apa pun.', kr:'Hanya manajemen yang boleh menanggapi.'},
+ {id:'tutup', j:'Follow up dan closing', sit:'Solusi sudah dilaksanakan dan unit sudah diserahkan.',
+  ok:'Terima kasih atas kerja sama dan kesabaran {S} selama proses penanganan. Berdasarkan hasil pengerjaan dan solusi yang telah kita sepakati sebelumnya, bagaimana kondisi unit saat ini? Apakah ada hal lain yang masih perlu kami bantu?',
+  no:'"Sudah beres ya Pak, berarti komplainnya saya tutup sekarang."', kr:'Terdengar transaksional dan kurang empatik.'},
+ {id:'belum', baru:true, j:'Konsumen belum puas saat closing', sit:'Konsumen menjawab masih ada kendala atau belum sesuai harapan.',
+  ok:'Terima kasih sudah menyampaikannya, {S}. Boleh dijelaskan bagian mana yang masih terkendala? Akan saya catat dan koordinasikan kembali dengan tim terkait, lalu saya kabari perkembangannya {J}.',
+  no:'"Kan kemarin sudah sepakat Pak."', kr:'Kasus tetap terbuka dan kembali ke langkah 2.'}
+];
+const ALUR = [
+ {t:'Respon awal', sla:'Maks. 5 menit, jam operasional', i:['Batas 5 menit adalah untuk menyapa dan mengonfirmasi keluhan diterima, bukan menyelesaikan masalah.','Di luar jam kerja, gunakan balasan otomatis WhatsApp resmi.'], k:['awal','luarjam']},
+ {t:'Catat dan verifikasi data', sla:'', i:['Catat kronologi, data unit, WO, harapan konsumen, serta foto atau video.','Dengarkan sampai selesai, jangan memotong.','Input kasus ke sistem CIP.'], k:['data']},
+ {t:'Klasifikasi keluhan', sla:'', i:['Tentukan jenisnya: teknis, pelayanan, garansi dan biaya, atau mobil baru.','Periksa apakah ada tanda red flag.'], cab:['Mobil baru, pengiriman kurang dari 7 hari','Salesman wajib visit. Bila keluhannya teknis atau kondisi unit, kunjungan didampingi SA/teknisi atau dikoordinasikan dulu dengan Aftersales. Salesman tidak memberi analisa teknis di lokasi.'], k:['baru7']},
+ {t:'Eskalasi', sla:'', i:['Kasus biasa mengikuti jenjang yang berlaku di cabang.'], red:['Red flag: langsung ke Branch Manager dan Head Office','Ancaman viral di media sosial, keluhan keselamatan (rem, baterai), somasi, atau konsumen VIP. Jangan menunggu proses berjenjang.'], k:['safety','viral','somasi']},
+ {t:'Pemeriksaan dan tindakan', sla:'', i:['Tim teknis memeriksa dan menetapkan penyebab.','Sampaikan cakupan garansi dan biaya sebelum perbaikan dikerjakan.'], k:['teknis','biaya']},
+ {loop:true, t:'Update berkala', sla:'Setiap 1x24 jam', i:['Wajib memberi kabar meskipun belum ada hasil final, misalnya masih menunggu pengecekan, spare part, atau konfirmasi ATPM.','Ulangi sampai solusi selesai dilaksanakan.'], k:['update']},
+ {t:'Follow up', sla:'', i:['Tanyakan kondisi unit setelah solusi dilaksanakan.','Bila masih ada kendala, kembali ke langkah 2.'], k:['tutup','belum']},
+ {t:'Closing', sla:'', i:['Konfirmasikan tindakan yang sudah disepakati bersama, bukan menanyakan apakah "sudah sesuai harapan".','Simpan kesepakatan secara tertulis lewat WhatsApp atau email resmi.','Tutup kasus di sistem CIP dan catat akar masalahnya.'], k:['tutup']}
+];
+const CEK = [
+ {id:'emosi', t:'Konsumen sedang emosi', l:'Dengarkan sampai selesai dan sampaikan empati, tanpa mengakui kesalahan yang belum diverifikasi.', k:['awal']},
+ {id:'baru', t:'Mobil baru, kurang dari 7 hari sejak pengiriman', l:'Jadwalkan kunjungan Salesman. Bila keluhannya teknis, SA/teknisi ikut mendampingi atau koordinasi dulu dengan Aftersales.', k:['baru7']},
+ {id:'teknis', t:'Unit masih diperiksa, menunggu part atau ATPM', l:'Beri jadwal update berikutnya, bukan janji selesai. Update wajib setiap 1x24 jam.', k:['teknis','update']},
+ {id:'biaya', t:'Bertanya garansi, biaya, atau kompensasi', l:'Verifikasi garansi dulu. Jangan menjanjikan gratis atau kompensasi tanpa persetujuan tertulis pimpinan.', k:['biaya']},
+ {id:'safety', rf:1, t:'Menyangkut keselamatan', d:'Rem, kemudi, baterai', l:'Minta unit tidak digunakan dahulu dan tanyakan lokasinya.', k:['safety']},
+ {id:'viral', rf:1, t:'Mengancam viral di media sosial', l:'Jangan menantang atau meminta unggahan dihapus.', k:['viral']},
+ {id:'somasi', rf:1, t:'Somasi atau melibatkan kuasa hukum', l:'Terima dan catat saja. Tanggapan hanya dari manajemen.', k:['somasi']},
+ {id:'vip', rf:1, t:'Konsumen VIP', l:'Sampaikan ke pimpinan sejak awal agar penanganannya diprioritaskan.', k:[]}
+];
+const DO = ['Gunakan kata empati tanpa mengakui kesalahan sebelum diverifikasi, contoh: "turut prihatin atas ketidaknyamanannya".','Berikan estimasi waktu update informasi, bukan janji waktu selesai bila belum pasti.','Dokumentasikan setiap kesepakatan dan update lewat WhatsApp atau email resmi sebagai bukti tertulis.'];
+const DONT = ['Menyalahkan konsumen, sales, teknisi, atau pihak ATPM secara terbuka.','Memberikan diagnosa teknis atau keputusan biaya dan kompensasi di luar kewenangan SA/CRO.','Terpancing emosi, berdebat, atau memotong pembicaraan saat konsumen meluapkan keluhan.'];
+
+/* ═══ TAMPILAN ═══ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KOSONG='[isi jam/hari update]';
+const tombol=k=>k.map(id=>`<button class="link" data-sk="${id}">Skrip: ${esc(SKRIP.find(x=>x.id===id).j)}</button>`).join('');
+
+function teks(t){
+  const s=$('#sap').value, n=$('#nama').value.trim(), j=$('#jam').value.trim(), p={'Bapak/Ibu':'Pak/Bu',Bapak:'Pak',Ibu:'Bu'}[s];
+  const isi={S:n?s+' '+n:s, s, P:n?p+' '+n:p, J:j||KOSONG};
+  return t.replace(/\{([SsPJ])\}/g,(_,k)=>isi[k]);
+}
+function tab(id){
+  $$('nav button').forEach(b=>{const on=b.id==='t-'+id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+  $$('main section').forEach(s=>s.hidden=s.id!==id);
+  scrollTo({top:0,behavior:'instant'});
+}
+function renderSkrip(){
+  const q=$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const r=SKRIP.filter(x=>{const h=[x.j,x.sit,x.ok,x.no].join(' ').toLowerCase();return q.every(w=>h.includes(w));});
+  $('#list').innerHTML=r.map(x=>`<article class="card sk" id="s-${x.id}" tabindex="-1">
+    <h3>${esc(x.j)}${x.baru?'<span class="baru">Tambahan</span>':''}</h3><p class="sit">${esc(x.sit)}</p>
+    <div class="uc"><p>${esc(teks(x.ok)).replace(KOSONG,'<mark>'+KOSONG+'</mark>')}</p><button class="salin" data-salin="${x.id}">Salin kalimat</button></div>
+    <div class="hin"><b>Hindari:</b> ${esc(x.no)} ${esc(x.kr)}</div></article>`).join('')||'<p class="kosong">Tidak ada skrip yang cocok. Coba kata lain.</p>';
+}
+function renderAlur(){
+  let n=0;
+  $('#flow').innerHTML=ALUR.map(a=>`<li class="${a.loop?'loop':''}"><span class="no">${a.loop?'↻':++n}</span><div class="card stp">
+    <div class="top"><h3>${esc(a.t)}</h3><span class="sla">${esc(a.sla)}</span></div>
+    <ul>${a.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    ${a.cab?`<div class="cab"><b>${esc(a.cab[0])}</b>${esc(a.cab[1])}</div>`:''}${a.red?`<div class="cab red"><b>${esc(a.red[0])}</b>${esc(a.red[1])}</div>`:''}
+    <div class="links">${tombol(a.k)}</div></div></li>`).join('');
+}
+function renderHasil(){
+  const p=CEK.filter(c=>$('#c-'+c.id).checked), rf=p.some(c=>c.rf), h=$('#hasil');
+  h.classList.toggle('bahaya',rf);
+  if(!p.length){h.innerHTML='<h3>Langkah umum</h3><ol><li>Balas maksimal 5 menit pada jam operasional.</li><li>Catat kronologi, data unit, dan dokumentasi, lalu input ke sistem CIP.</li><li>Beri kabar setiap 1x24 jam sampai selesai.</li></ol><div class="links">'+tombol(['awal','data'])+'</div>';return;}
+  const l=[]; if(rf)l.push('Hubungi Branch Manager dan Head Office sekarang juga, tanpa menunggu proses berjenjang.');
+  p.slice().sort((a,b)=>(b.rf||0)-(a.rf||0)).forEach(c=>l.push(c.l));
+  l.push('Simpan kesepakatan lewat WhatsApp atau email resmi, dan input kasusnya ke sistem CIP.');
+  h.innerHTML=`<h3>${rf?'Red flag: eskalasi langsung':'Yang perlu dilakukan'}</h3><ol>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="links">${tombol([...new Set(p.flatMap(c=>c.k))])}</div>`;
+}
+let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000);}
+async function salin(t){
+  try{await navigator.clipboard.writeText(t);return true;}catch(e){
+    const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(x){}a.remove();return ok;}
+}
+$('#ops').innerHTML=CEK.map(c=>`<label class="${c.rf?'rf':''}"><input type="checkbox" id="c-${c.id}"><span>${esc(c.t)}${c.d?`<small>${esc(c.d)}</small>`:''}</span></label>`).join('');
+$('#do').innerHTML=DO.map(x=>`<li>${esc(x)}</li>`).join(''); $('#dont').innerHTML=DONT.map(x=>`<li>${esc(x)}</li>`).join('');
+renderAlur(); renderSkrip(); renderHasil();
+$('#ops').addEventListener('change',renderHasil);
+['#sap','#nama','#jam','#q'].forEach(s=>$(s).addEventListener('input',renderSkrip));
+$('nav').addEventListener('keydown',e=>{
+  const b=$$('nav button'),d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d)return;
+  const n=b[(b.indexOf(document.activeElement)+d+b.length)%b.length]; n.focus(); tab(n.id.slice(2));
+});
+document.addEventListener('click',async e=>{
+  const n=e.target.closest('nav button'); if(n)return tab(n.id.slice(2));
+  const k=e.target.closest('[data-sk]');
+  if(k){$('#q').value='';renderSkrip();tab('skrip');const el=$('#s-'+k.dataset.sk);el.scrollIntoView({block:'start',behavior:'instant'});el.focus({preventScroll:true});return;}
+  const c=e.target.closest('[data-salin]');
+  if(c){const t=teks(SKRIP.find(x=>x.id===c.dataset.salin).ok);
+    if(t.includes(KOSONG)){toast('Isi dulu jadwal update berikutnya.');$('#jam').focus();return;}
+    toast(await salin(t)?'Kalimat disalin. Tempel di WhatsApp.':'Gagal menyalin. Blok teksnya lalu salin manual.');}
+});
+</script>
+</body>
+</html>
