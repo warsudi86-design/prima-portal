@@ -493,11 +493,16 @@
 
 <!-- ══════════ LOGIN PUSAT ══════════ -->
 <style>
-  #ossGate{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:18px;background:radial-gradient(1200px 600px at 15% -10%,#13315a 0%,transparent 60%),linear-gradient(160deg,#0B1424 0%,#070D18 70%,#04080f 100%)}
+  #ossGate{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:18px;overflow:hidden;background:#060B16}
+  #ossGate::before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(40% 45% at 18% 20%,#1D6BFF66 0%,transparent 70%),radial-gradient(35% 40% at 85% 15%,#7C3AED55 0%,transparent 70%),radial-gradient(45% 45% at 75% 90%,#06B6D455 0%,transparent 70%),radial-gradient(35% 35% at 10% 85%,#2563EB44 0%,transparent 70%);filter:blur(30px);animation:ossAur 18s ease-in-out infinite alternate}
+  #ossGate::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+  @keyframes ossAur{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3%,-2%,0) scale(1.08)}100%{transform:translate3d(-3%,3%,0) scale(1.03)}}
+  @media (prefers-reduced-motion:reduce){#ossGate::before{animation:none}}
+  #ossGate .bx{position:relative;z-index:1}
   #ossGate.on{display:grid}
   #ossGate,#ossGate *{box-sizing:border-box}
   #ossGate{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-  #ossGate .bx{width:min(440px,100%);background:#111A2E;color:#E6ECF7;border:1px solid #1E2A44;border-radius:26px;padding:30px 28px 26px;box-shadow:0 30px 80px -20px #000c}
+  #ossGate .bx{width:min(440px,100%);background:linear-gradient(160deg,#16223dd9,#0e1729d9);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:#E6ECF7;border:1px solid #ffffff1f;border-radius:26px;padding:30px 28px 26px;box-shadow:0 30px 80px -20px #000c,inset 0 1px 0 #ffffff14}
   #ossGate .hd{display:flex;align-items:center;gap:14px;margin-bottom:22px}
   #ossGate .lg{background:#fff;border-radius:16px;padding:8px 10px;display:grid;place-items:center;box-shadow:0 6px 18px -6px #0008;flex:none}
   #ossGate .lg img{height:42px;width:auto;max-width:none;display:block}
@@ -659,6 +664,13 @@ const MODULES = [
     url:'https://sop-service.netlify.app/', status:'BARU',
     tags:'sop job description flowchart mekanik cro sa part admin panduan onboarding' },
 
+  /* Halaman statis di folder /komplain/. aksesIkut: hak aksesnya mengikuti modul SOP, tidak perlu didaftarkan di OSS Auth.
+     statis:true: tidak butuh token login pusat. */
+  { id:'komplain', name:'Penanganan Komplain', cat:'sop', icon:'support_agent',
+    desc:'Alur penanganan keluhan, skrip Q&A siap salin untuk SA dan CRO, serta kriteria eskalasi red flag.',
+    url:'/komplain/', status:'BARU', aksesIkut:'sop', statis:true,
+    tags:'komplain complaint keluhan claim skrip q&a guidance sa cro eskalasi red flag viral somasi garansi closing' },
+
   /* ── Modul baru ── */
     { id:'sto', name:'Inventory Stock Opname', cat:'parts', icon:'inventory',
     desc:'Kelola stok sparepart: penerimaan, pengeluaran, dan stock opname.',
@@ -728,6 +740,10 @@ const MODULES = [
     url:'/outbound/', status:'BARU',
     tags:'outbound barang keluar scan scanner barcode bin label part staff dms akurasi selisih tidak di-scan upload dashboard', apiUrl:null },
 
+  { id:'pmc', name:'Project Manager Control', cat:'report', icon:'track_changes',
+    desc:'Kontrol tindak lanjut tiap cabang: item, bukti, meeting mingguan, dan deteksi dini EDER.',
+    url:'https://script.google.com/macros/s/AKfycbxgUAIAw5Hq3Gs6X-fk6QDVTKH0VjB0_0RM2kxA6dSpNBsQgVvtQQap9PUYTRjg0NLj/exec', status:'BARU',
+    tags:'project manager control weekly meeting eder outstanding notulen service manager', apiUrl:null },  
   { id:'oss_akses', name:'Pengaturan Akses', cat:'admin', icon:'admin_panel_settings',
     desc:'Atur siapa boleh membuka modul dan menu apa, kelola pengguna, role, dan cabang. Khusus Super Admin.',
     url:OSS_AUTH, status:'BARU', tags:'akses hak user pengguna role login password otorisasi menu' }
@@ -1028,6 +1044,7 @@ function openModule(id){
   const m = MODULES.find(x => x.id === id);
   if (!m) return;
   CUR_MODULE = id;
+  preLaunch(id);   /* minta token sekarang, paralel dengan pemuatan modul */
   const c = CATEGORIES[m.cat];
   $('#moduleViewTitle').textContent = m.name;
   $('#moduleViewIcon').textContent = m.icon;
@@ -1155,6 +1172,18 @@ function ossCall(body) {
     .then(r => r.json(), () => { throw new Error('Tidak dapat terhubung ke server login. Periksa koneksi internet.'); })
     .then(j => { if (!j.ok) throw new Error(j.error || 'Gagal'); return j.data; });
 }
+/* token modul diminta saat kartu diklik (paralel dengan pemuatan modul), jadi sudah siap ketika modul memintanya */
+const PRE = {};
+function preLaunch(id) {
+  if (!OSS.on || !OSS.tok || (MODULES.find(m => m.id === id) || {}).statis) return;
+  const x = { t: Date.now(), p: ossCall({ a: 'launch', token: OSS.tok, module: id }) };
+  x.p.catch(() => {}); PRE[id] = x;
+}
+function getLaunch(id) {
+  const x = PRE[id];
+  if (x && Date.now() - x.t < 240000) return x.p.catch(e => { if (e && e.message === 'SESSION_EXPIRED') throw e; return ossCall({ a: 'launch', token: OSS.tok, module: id }); });
+  return ossCall({ a: 'launch', token: OSS.tok, module: id });
+}
 function ossLogout() { try { localStorage.removeItem(K_OSS); } catch (e) {} location.reload(); }
 function ossGate(done) {
   if (!OSS.on) { const i = MODULES.findIndex(m => m.id === 'oss_akses'); if (i >= 0) MODULES.splice(i, 1); done(); return; }
@@ -1170,7 +1199,7 @@ function ossReady(d) {
   ossChip();
   if (!OSS.booted) {
     OSS.booted = true;
-    for (let i = MODULES.length - 1; i >= 0; i--) if (!OSS.access[MODULES[i].id]) MODULES.splice(i, 1);
+    for (let i = MODULES.length - 1; i >= 0; i--) if (!OSS.access[MODULES[i].aksesIkut || MODULES[i].id]) MODULES.splice(i, 1);
     OSS.done();
   }
 }
@@ -1247,7 +1276,7 @@ window.addEventListener('message', async ev => {
   if (!d || d.oss !== 'need' || !OSS.on || !OSS.tok) return;
   if (!ossOriginOk(ev.origin) || !CUR_MODULE || d.module !== CUR_MODULE) return;
   try {
-    const r = await ossCall({ a: 'launch', token: OSS.tok, module: d.module });
+    const r = await getLaunch(d.module);
     ev.source.postMessage({ oss: 'token', module: d.module, token: r.token }, ev.origin);
   } catch (x) {
     if (x.message === 'SESSION_EXPIRED') { ossLogout(); return; }
@@ -1258,8 +1287,10 @@ window.addEventListener('message', async ev => {
 document.addEventListener('click', async e => {
   const a = e.target.closest('#moduleViewNewTab');
   if (!a || !OSS.on || !OSS.tok || !CUR_MODULE) return;
+  const m = MODULES.find(x => x.id === CUR_MODULE);
+  if (m && m.statis) return;   /* halaman statis: buka langsung tanpa token */
   e.preventDefault();
-  const m = MODULES.find(x => x.id === CUR_MODULE); if (!m) return;
+  if (!m) return;
   const w = window.open('about:blank', '_blank');
   try {
     const r = await ossCall({ a: 'launch', token: OSS.tok, module: CUR_MODULE });
